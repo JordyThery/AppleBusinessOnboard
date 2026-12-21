@@ -37,10 +37,11 @@ serial number.
    This covers the daemon and the agent. Without it, macOS shows "Background
    Items Added" and lets the user switch the agent off.
 
-Apple Business installs the package during Setup Assistant, a few seconds
-after enrollment. The settings profile usually arrives a few seconds later;
-until then the window shows "Waiting for the configuration profile…". This is
-the normal order, not an error. If no profile arrives within ten minutes, the
+Apple Business installs the package during Setup Assistant, within seconds
+of enrollment (7 to 17 seconds in two test enrollments). The package and the
+settings profile arrive within seconds of each other, in either order, so the
+window may briefly show "Waiting for the configuration profile…". This is
+normal, not an error. If no profile arrives within ten minutes, the
 app tries again at the next login.
 
 Apple Business does not hold Setup Assistant while the package runs. The

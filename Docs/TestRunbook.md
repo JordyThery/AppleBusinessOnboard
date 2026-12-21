@@ -63,9 +63,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
    `be.jordythery.applebusinessonboard`.
 3. Add the test Mac to the Blueprint by serial number.
 4. Erase the Mac and enroll it. Apple Business installs the package during
-   Setup Assistant, about 17 seconds after enrollment, and the provisioning
-   window covers the create-account pane. The window shows "Waiting for the
-   configuration profile…" for a few seconds, until the profile arrives.
+   Setup Assistant, within seconds of enrollment (7 to 17 seconds in two test
+   enrollments), and the provisioning window covers the create-account pane.
+   The package and the settings profile arrive within seconds of each other,
+   in either order, so the window may briefly show "Waiting for the
+   configuration profile…". This is not an error.
 
 Apple Business does not hold Setup Assistant, so check that the window stays
 up until provisioning finishes and that **Continue anyway** appears after a

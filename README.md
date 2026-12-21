@@ -7,7 +7,7 @@
 *Profile-driven enrollment for Macs managed by the built-in device management
 in Apple Business.*
 
-[![Latest release](https://img.shields.io/github/v/release/JordyThery/AppleBusinessOnboard?label=release)](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/JordyThery/AppleBusinessOnboard?include_prereleases&label=release)](https://github.com/JordyThery/AppleBusinessOnboard/releases)
 [![Downloads](https://img.shields.io/github/downloads/JordyThery/AppleBusinessOnboard/total)](https://github.com/JordyThery/AppleBusinessOnboard/releases)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)

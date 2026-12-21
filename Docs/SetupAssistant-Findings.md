@@ -5,18 +5,21 @@ provisioning window is shown during Setup Assistant.
 
 ## Apple Business
 
-Observed in a test enrollment on 21 December 2026:
+Observed in two test enrollments in December 2026:
 
-- Apple Business installs the package during Setup Assistant, about 17
-  seconds after enrollment.
+- Apple Business installs the package during Setup Assistant, within
+  seconds of enrollment: after 17 seconds in one test enrollment and 7 seconds
+  in the other.
 - The provisioning window covers the create-account pane, as it does with
   other MDM solutions.
 - There is no Setup Assistant hold (`AwaitDeviceConfigured` is off). Setup
   Assistant does not wait for provisioning; the window is the only thing that
   keeps the user on the create-account pane.
-- The package arrives about 3 seconds before the settings profile. The daemon
-  then waits for `/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`,
-  and the window shows "Waiting for the configuration profile…". This wait is
+- The package and the settings profile arrive within seconds of each other,
+  in either order: the profile arrived after the package in one test
+  enrollment and just before it in the other. When the package is first, the
+  daemon waits for `/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`,
+  and the window briefly shows "Waiting for the configuration profile…". This wait is
   the normal path, not an error: it is not logged as one and does not count as
   a failed attempt.
 - Apple Business only accepts the settings as a managed-preferences payload

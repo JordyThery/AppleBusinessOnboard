@@ -128,8 +128,8 @@ Mac, and shows that it is waiting.
 Provisioning runs before other content reaches the Mac, so a local `logo` path
 is usually empty at that point. Use an `https` URL that returns the image
 without authentication (`curl -sSI <url>` should report `200` and an image
-content type). For item icons, `bundleid:` resolves as soon as the app is
-installed.
+content type). A `bundleid:` icon only appears once the app is installed, so
+provisioning items should use an `https` image.
 
 ## `network`
 

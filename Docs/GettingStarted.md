@@ -11,7 +11,7 @@ you give it, such as the package link of a GitHub release.
 ## 1. Run the demo
 
 Download `AppleBusinessOnboard-<version>.pkg` from the
-[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
+[releases page](https://github.com/JordyThery/AppleBusinessOnboard/releases),
 install it, then:
 
 ```sh
@@ -197,7 +197,7 @@ erase, assigned to Apple Business.
 1. Remove `dryRun`, re-wrap the settings and replace the profile in the
    custom configuration.
 2. In the same device Blueprint, add the package under **macOS Packages**.
-   From the [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
+   From the [releases page](https://github.com/JordyThery/AppleBusinessOnboard/releases),
    copy the link of `AppleBusinessOnboard-<version>.pkg` as the https URL, and
    the SHA-256 hash from the release notes. The bundle identifier is
    `be.jordythery.applebusinessonboard`.
@@ -210,10 +210,11 @@ erase, assigned to Apple Business.
 4. Make sure the Mac is in the Blueprint, added by serial number.
 
 Erase the Mac and enroll it. Apple Business installs the package during Setup
-Assistant, a few seconds after enrollment, and the provisioning window covers
-the create-account pane while the apps install. The settings profile usually
-arrives a few seconds after the package: the window shows "Waiting for the
-configuration profile…" until then, which is normal. Press **⌘L** during Setup
+Assistant, within seconds of enrollment (7 to 17 seconds in two test
+enrollments), and the provisioning window covers the create-account pane while
+the apps install. The package and the settings profile arrive within seconds
+of each other, in either order, so the window may briefly show "Waiting for
+the configuration profile…", which is normal. Press **⌘L** during Setup
 Assistant to follow the log.
 
 Apple Business does not hold Setup Assistant until provisioning is done. The
@@ -228,7 +229,7 @@ See [`Operations.md`](Operations.md) for the full deployment reference.
 | Symptom | Cause |
 |---|---|
 | No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
-| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, or the Mac is not in the Blueprint. A few seconds of waiting is normal: the package arrives before the profile. |
+| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, or the Mac is not in the Blueprint. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
 | `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
 | "Configuration invalid" | A misspelled or outdated key; the message gives its path. |
 | Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |

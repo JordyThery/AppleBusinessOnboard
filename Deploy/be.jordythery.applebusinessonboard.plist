@@ -88,7 +88,7 @@
 		<array>
 			<dict>
 				<key>icon</key>
-				<string>https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/240px-Google_Chrome_icon_%28February_2022%29.svg.png</string>
+				<string>https://appinstallers-packages.services.jamfcloud.com/icons/0BC.png</string>
 				<key>id</key>
 				<string>chrome</string>
 				<key>kind</key>
@@ -102,7 +102,7 @@
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>bundleid:com.tinyspeck.slackmacgap</string>
+				<string>https://appinstallers-packages.services.jamfcloud.com/icons/0C9.png</string>
 				<key>id</key>
 				<string>slack</string>
 				<key>kind</key>
@@ -114,7 +114,7 @@
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>bundleid:us.zoom.xos</string>
+				<string>https://appinstallers-packages.services.jamfcloud.com/icons/0F9.png</string>
 				<key>id</key>
 				<string>zoom</string>
 				<key>kind</key>
@@ -126,7 +126,7 @@
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>bundleid:com.1password.1password</string>
+				<string>https://appinstallers-packages.services.jamfcloud.com/icons/50F.png</string>
 				<key>id</key>
 				<string>1password</string>
 				<key>kind</key>
