@@ -28,7 +28,7 @@ struct ValidateConfig: ParsableCommand {
         abstract: "Load and validate the configuration, printing every problem."
     )
 
-    @Option(name: .customLong("path"), help: "Validate this plist instead of the managed preferences (must be root-owned).")
+    @Option(name: .customLong("path"), help: "Validate this settings .plist or .mobileconfig instead of the managed preferences (must be root-owned).")
     var path: String?
 
     func run() throws {

@@ -85,6 +85,8 @@ public enum ConfigLoadError: Error, Sendable, CustomStringConvertible {
     case unreadable(String, underlying: String)
     case notADictionary(String)
     case overridePathInsecure(String, reason: String)
+    /// A `.mobileconfig` given with --path that holds no usable settings.
+    case notASettingsProfile(String, reason: String)
     case invalid(errors: [ConfigError])
 
     public var description: String {
@@ -96,7 +98,9 @@ public enum ConfigLoadError: Error, Sendable, CustomStringConvertible {
         case .notADictionary(let path):
             "\(path) is not a plist dictionary"
         case .overridePathInsecure(let path, let reason):
-            "--config \(path) rejected: \(reason)"
+            "--path \(path) rejected: \(reason)"
+        case .notASettingsProfile(let path, let reason):
+            "\(path): \(reason)"
         case .invalid(let errors):
             "configuration invalid:\n" + errors.map { "  - \($0.description)" }.joined(separator: "\n")
         }

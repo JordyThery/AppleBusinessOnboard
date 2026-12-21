@@ -348,15 +348,17 @@ skipped.
 
 ## Validating
 
-`validate-config --path` only reads a root-owned file that is not group- or
-world-writable:
+`validate-config --path` reads the bare settings `.plist` or the
+`.mobileconfig` you upload to Apple Business, which it unwraps first. It only
+reads a root-owned file that is not group- or world-writable:
 
 ```sh
 ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
-sudo install -o root -g wheel -m 644 my-settings.plist /tmp/check.plist
-sudo "$ONBOARDD" validate-config --path /tmp/check.plist
+sudo install -o root -g wheel -m 644 my-profile.mobileconfig /tmp/check.mobileconfig
+sudo "$ONBOARDD" validate-config --path /tmp/check.mobileconfig
 ```
 
-Validate the bare `.plist`; a wrapped `.mobileconfig` reports `0` items. For
-upload, the file must not start with a BOM or whitespace, and XML comments
-must not contain `--`.
+A `.mobileconfig` without a `com.apple.ManagedClient.preferences` payload for
+`be.jordythery.applebusinessonboard` is refused with a message that names the
+payload types it found. For upload, the file must not start with a BOM or
+whitespace, and XML comments must not contain `--`.

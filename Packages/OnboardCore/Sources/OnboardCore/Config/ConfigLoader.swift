@@ -7,7 +7,9 @@ public enum ConfigLoader {
         "/Library/Managed Preferences/\(ServiceIdentity.preferencesDomain).plist"
 
     /// Loads and validates. `overridePath` (`validate-config --path`) must be
-    /// owned by root and not writable by group or others.
+    /// owned by root and not writable by group or others. It can be the bare
+    /// settings or the `.mobileconfig` uploaded to Apple Business, which is
+    /// unwrapped first.
     public static func load(overridePath: String? = nil) throws -> Configuration {
         let path: String
         if let overridePath {
@@ -35,11 +37,27 @@ public enum ConfigLoader {
             throw ConfigLoadError.unreadable(path, underlying: error.localizedDescription)
         }
 
-        guard let root = plist as? [String: Any] else {
+        guard var root = plist as? [String: Any] else {
             throw ConfigLoadError.notADictionary(path)
         }
 
+        // macOS has already unwrapped the managed preferences; only a file
+        // given with --path can still be the profile itself.
+        if overridePath != nil {
+            root = try unwrappingProfile(root, path: path)
+        }
+
         return try parseAndValidate(root)
+    }
+
+    /// The settings inside a settings profile; any other plist unchanged.
+    static func unwrappingProfile(_ root: [String: Any], path: String) throws -> [String: Any] {
+        guard SettingsProfile.isProfile(root) else { return root }
+        do {
+            return try SettingsProfile.settings(fromProfile: root)
+        } catch {
+            throw ConfigLoadError.notASettingsProfile(path, reason: error.description)
+        }
     }
 
     /// Parses, then validates the whole tree.

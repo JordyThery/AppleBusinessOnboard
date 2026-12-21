@@ -59,7 +59,7 @@ import Testing
         let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.mobileconfig"))
 
         for data in [plist, profile] {
-            // A BOM or leading whitespace breaks the Intune upload.
+            // A BOM or leading whitespace breaks the upload.
             #expect(data.first == UInt8(ascii: "<"))
         }
         let parsedProfile = try PropertyListSerialization.propertyList(from: profile, format: nil) as? [String: Any]
@@ -124,7 +124,7 @@ import Testing
         let plist = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.example.plist"))
         let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.example.mobileconfig"))
         for data in [plist, profile] {
-            #expect(data.first == UInt8(ascii: "<"), "a BOM or leading whitespace breaks Intune's upload")
+            #expect(data.first == UInt8(ascii: "<"), "a BOM or leading whitespace breaks the upload")
         }
         let parsed = try PropertyListSerialization.propertyList(from: profile, format: nil) as? [String: Any]
         #expect(parsed?["PayloadType"] as? String == "Configuration")
@@ -194,11 +194,7 @@ import Testing
     }
 
     private func payload(of path: String) throws -> [String: Any] {
-        let profile = try settings(at: path)
-        let payloads = try #require(profile["PayloadContent"] as? [[String: Any]])
-        let payload = try #require(payloads.first)
-        #expect(payload["PayloadType"] as? String == ServiceIdentity.preferencesDomain)
-        return payload.filter { !$0.key.hasPrefix("Payload") }
+        try SettingsProfileTests.unwrappedSettings(of: settings(at: path))
     }
 
     private func preferenceFileSettings() throws -> [String: Any] {
@@ -210,18 +206,108 @@ import Testing
     }
 
     private func mobileconfigSettings() throws -> [String: Any] {
-        let url = repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.mobileconfig")
-        let data = try Data(contentsOf: url)
-        let profile = try #require(
-            try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
-        )
+        try payload(of: "Deploy/be.jordythery.applebusinessonboard.mobileconfig")
+    }
+}
+
+/// The managed-preferences format Apple Business accepts, and unwrapping it
+/// for `validate-config --path`.
+@Suite struct SettingsProfileTests {
+    private static let domain = ServiceIdentity.preferencesDomain
+
+    /// Reads the settings the way the profile's shape is specified, without
+    /// using `SettingsProfile`, so the two check each other.
+    static func unwrappedSettings(of profile: [String: Any]) throws -> [String: Any] {
+        #expect(profile["PayloadType"] as? String == "Configuration")
         let payloads = try #require(profile["PayloadContent"] as? [[String: Any]])
+        #expect(payloads.count == 1, "one payload: the settings")
         let payload = try #require(payloads.first)
         #expect(
-            payload["PayloadType"] as? String == ServiceIdentity.preferencesDomain,
-            "the payload type is the preference domain — that is what puts the file in /Library/Managed Preferences/"
+            payload["PayloadType"] as? String == "com.apple.ManagedClient.preferences",
+            "Apple Business only accepts the settings as a managed-preferences payload"
         )
-        // Without the Payload* wrapper keys.
-        return payload.filter { !$0.key.hasPrefix("Payload") }
+        let content = try #require(payload["PayloadContent"] as? [String: Any])
+        #expect(Set(content.keys) == [domain], "the payload sets only this app's domain")
+        let entry = try #require(content[domain] as? [String: Any])
+        let forced = try #require(entry["Forced"] as? [[String: Any]])
+        #expect(forced.count == 1)
+        let settings = try #require(forced.first?["mcx_preference_settings"] as? [String: Any])
+
+        #expect((try? SettingsProfile.settings(fromProfile: profile) as NSDictionary) == settings as NSDictionary)
+        return settings
+    }
+
+    private static func profile(wrapping settings: [String: Any], type: String = SettingsProfile.payloadType) -> [String: Any] {
+        [
+            "PayloadType": "Configuration",
+            "PayloadContent": [[
+                "PayloadType": type,
+                "PayloadContent": [domain: ["Forced": [["mcx_preference_settings": settings]]]],
+            ] as [String: Any]],
+        ]
+    }
+
+    private static var minimal: [String: Any] { [
+        "schemaVersion": 1,
+        "provisioning": ["items": [["id": "pause", "kind": "wait", "seconds": 1] as [String: Any]]] as [String: Any],
+    ] }
+
+    @Test func aSettingsProfileIsUnwrappedForValidation() throws {
+        let unwrapped = try ConfigLoader.unwrappingProfile(Self.profile(wrapping: Self.minimal), path: "/tmp/p.mobileconfig")
+        #expect(unwrapped as NSDictionary == Self.minimal as NSDictionary)
+        let configuration = try ConfigLoader.parseAndValidate(unwrapped)
+        #expect(configuration.provisioning?.items.count == 1, "the wrapped profile no longer reads as 0 items")
+    }
+
+    @Test func bareSettingsAreValidatedAsTheyAre() throws {
+        let root = try ConfigLoader.unwrappingProfile(Self.minimal, path: "/tmp/s.plist")
+        #expect(root as NSDictionary == Self.minimal as NSDictionary)
+    }
+
+    /// A profile in another format names what it found instead of
+    /// validating as an empty configuration.
+    @Test func aProfileWithoutManagedPreferencesIsRefused() {
+        var legacy = Self.profile(wrapping: Self.minimal)
+        legacy["PayloadContent"] = [["PayloadType": Self.domain, "schemaVersion": 1] as [String: Any]]
+
+        do {
+            _ = try ConfigLoader.unwrappingProfile(legacy, path: "/tmp/old.mobileconfig")
+            Issue.record("a profile without a managed-preferences payload must be refused")
+        } catch let error as ConfigLoadError {
+            #expect(error.description.hasPrefix("/tmp/old.mobileconfig: "))
+            #expect(error.description.contains("com.apple.ManagedClient.preferences"))
+            #expect(error.description.contains("payload types: \(Self.domain)"))
+        } catch {
+            Issue.record("unexpected error \(error)")
+        }
+    }
+
+    @Test func malformedManagedPreferencesAreNamed() {
+        var noForced = Self.profile(wrapping: Self.minimal)
+        noForced["PayloadContent"] = [[
+            "PayloadType": SettingsProfile.payloadType,
+            "PayloadContent": [Self.domain: ["Set-Once": [["mcx_preference_settings": Self.minimal]]]],
+        ] as [String: Any]]
+        #expect(throws: SettingsProfile.UnwrapError.malformedSettingsPayload("\(Self.domain) has no Forced array")) {
+            try SettingsProfile.settings(fromProfile: noForced)
+        }
+
+        var twice = Self.profile(wrapping: Self.minimal)
+        let payloads = twice["PayloadContent"] as! [[String: Any]]
+        twice["PayloadContent"] = payloads + payloads
+        #expect(throws: SettingsProfile.UnwrapError.severalSettingsPayloads(2)) {
+            try SettingsProfile.settings(fromProfile: twice)
+        }
+    }
+
+    /// Other managed-preferences payloads in the same profile are ignored.
+    @Test func otherDomainsAreIgnored() throws {
+        var profile = Self.profile(wrapping: Self.minimal)
+        let other: [String: Any] = [
+            "PayloadType": SettingsProfile.payloadType,
+            "PayloadContent": ["com.example.other": ["Forced": [["mcx_preference_settings": ["a": 1]]]]],
+        ]
+        profile["PayloadContent"] = [other] + (profile["PayloadContent"] as! [[String: Any]])
+        #expect(try SettingsProfile.settings(fromProfile: profile) as NSDictionary == Self.minimal as NSDictionary)
     }
 }
