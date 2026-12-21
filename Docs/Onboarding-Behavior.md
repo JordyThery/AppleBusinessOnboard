@@ -53,7 +53,10 @@ root-owned with mode 0644; a failed download fails the step. The file is then
 applied with desktoppr.
 
 **`dock`.** Waits up to `waitForItemsTimeout` for listed apps to be installed,
-showing the apps it waits for and the time left.
+showing the apps it waits for and the time left. **Don't Wait**, or Continue,
+ends the wait: the Dock is set up with the apps that are installed, and
+Continue then moves on. While a step runs, the other steps say which step
+they are waiting for.
 `replace` removes all items first. Each item is added with dockutil; items not
 on the Mac, or already in the Dock, are skipped. The Dock restarts once, at
 the end. The step fails if any add fails, but all items are attempted.

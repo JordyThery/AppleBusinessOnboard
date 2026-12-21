@@ -15,6 +15,10 @@ struct OnboardingStepBody: View {
                     .controlSize(.small)
                 if let waiting = model.waiting {
                     WaitingLabel(waiting: waiting)
+                    Button(OnboardingStrings.dontWait) {
+                        model.stopWaiting()
+                    }
+                    .buttonStyle(.link)
                 } else {
                     Text(OnboardingStrings.working)
                         .font(.callout)
@@ -22,9 +26,17 @@ struct OnboardingStepBody: View {
                 }
             }
         } else {
-            interaction
-                // Another step is running; one action at a time.
-                .disabled(model.isWorking)
+            VStack(alignment: .leading, spacing: 10) {
+                // Another step is running; one action at a time. Says so,
+                // instead of controls that silently do nothing.
+                if let running = model.workingStep {
+                    Text(OnboardingStrings.waitingForStep(StepPresentation(item: running.item).title))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                interaction
+                    .disabled(model.isWorking)
+            }
         }
     }
 
@@ -65,7 +77,8 @@ private struct WaitingLabel: View {
 
 // MARK: - message
 
-/// Nothing to show; the card displays the message.
+/// Nothing to show; the card displays the message. The view model
+/// completes the step when it opens.
 private struct MessageStep: View {
     let step: StepState
     let model: OnboardingViewModel
@@ -73,11 +86,6 @@ private struct MessageStep: View {
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
-            .task(id: step.id) {
-                if step.status == .suggested {
-                    await model.perform(stepID: step.id)
-                }
-            }
     }
 }
 
@@ -96,7 +104,7 @@ private struct WallpaperGrid: View {
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(Array(spec.sources.enumerated()), id: \.offset) { index, source in
                     Button {
-                        Task { await model.perform(stepID: step.id, choice: .wallpaper(sourceIndex: index)) }
+                        model.start(stepID: step.id, choice: .wallpaper(sourceIndex: index))
                     } label: {
                         WallpaperThumbnail(source: source)
                     }
@@ -106,7 +114,7 @@ private struct WallpaperGrid: View {
 
             if spec.allowKeepExisting {
                 Button(OnboardingStrings.keepCurrent) {
-                    Task { await model.perform(stepID: step.id, choice: .keepCurrent) }
+                    model.start(stepID: step.id, choice: .keepCurrent)
                 }
                 .buttonStyle(.link)
             }
@@ -209,7 +217,7 @@ private struct DockChoice: View {
                 }
 
                 Button {
-                    Task { await model.perform(stepID: step.id, choice: .dock(chosen)) }
+                    model.start(stepID: step.id, choice: .dock(chosen))
                 } label: {
                     Text(OnboardingStrings.dockStrategyLabel(chosen))
                 }
@@ -389,9 +397,7 @@ private struct DefaultAppsChoice: View {
     private var confirmRow: some View {
             HStack(spacing: 14) {
                 Button {
-                    Task {
-                        await model.perform(stepID: step.id, choice: picksAreAllCurrent ? .keepCurrent : .defaultApps(picks))
-                    }
+                    model.start(stepID: step.id, choice: picksAreAllCurrent ? .keepCurrent : .defaultApps(picks))
                 } label: {
                     buttonLabel(for: step, fallback: OnboardingStrings.confirm)
                 }
@@ -400,7 +406,7 @@ private struct DefaultAppsChoice: View {
 
                 if spec.allowKeepExisting, step.status != .completed {
                     Button(OnboardingStrings.keepCurrent) {
-                        Task { await model.perform(stepID: step.id, choice: .keepCurrent) }
+                        model.start(stepID: step.id, choice: .keepCurrent)
                     }
                     .buttonStyle(.link)
                 }
@@ -460,7 +466,7 @@ private struct OpenStep: View {
     var body: some View {
         // For `manual`, opening the target completes the step.
         Button {
-            Task { await model.perform(stepID: step.id) }
+            model.start(stepID: step.id)
         } label: {
             buttonLabel(for: step, fallback: OnboardingStrings.openButtonFallback)
         }
