@@ -114,21 +114,6 @@ for a signed, notarized build. See [`Docs/TestRunbook.md`](Docs/TestRunbook.md).
 | `Scripts/` | Packaging, settings profile, uninstall and vendoring scripts |
 | `Vendor/` | Bundled tools, pinned by checksum |
 
-## Status
-
-1.0.0 is in preparation. Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
-Pilot it on a few Macs before deploying it to all of them.
-
-Not yet verified on hardware: expiry of the ten-minute configuration wait,
-fast user switching while the provisioning window is shown, and
-onboarding-only settings.
-
-Settings scripts run as root. The settings are read only from managed
-preferences, and the app and daemon verify each other's code signature. The
-code has had no external security review.
-
-For enrollment problems, attach the export from the log panel (⌘L).
-
 ## Credits
 
 Apple Business Onboard started as a fork of

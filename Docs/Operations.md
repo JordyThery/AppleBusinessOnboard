@@ -57,6 +57,13 @@ keeps the user there.
   account. It stays an administrator.
 - Apple Business has no scripts or custom attributes, so status is only
   available on the Mac.
+- Not yet tested on hardware: the end of the ten-minute wait for the
+  settings profile, fast user switching while the provisioning window is
+  shown, and settings with only an `onboarding` dictionary. Pilot on a few
+  Macs before deploying to all of them.
+- Script items in the settings run as root. The settings are read only from
+  managed preferences, and the app and the daemon verify each other's code
+  signature. The code has had no external security review.
 
 ## Status
 
