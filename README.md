@@ -29,7 +29,7 @@ done.
 
 ![The provisioning window over Setup Assistant](Docs/media/provisioning.png)
 
-*The screenshots show a demo configuration in Dutch.*
+*The screenshots show a demo configuration.*
 
 ## What users see
 
@@ -39,7 +39,7 @@ done.
 </p>
 <p>
   <img src="Docs/media/onboarding-default-browser.png" width="49%" alt="Onboarding step that asks the user to confirm Google Chrome as the default browser">
-  <img src="Docs/media/onboarding-complete.png" width="49%" alt="Onboarding window with all five steps completed">
+  <img src="Docs/media/onboarding-overview.png" width="49%" alt="Onboarding window at first login listing the five steps, the first one completed">
 </p>
 
 ## Requirements
