@@ -27,6 +27,21 @@ after enrollment. The provisioning window then covers Setup Assistant's
 create-account pane while the apps install, and closes when provisioning is
 done.
 
+![The provisioning window over Setup Assistant](Docs/media/provisioning.png)
+
+*The screenshots show a demo configuration in Dutch.*
+
+## What users see
+
+<p>
+  <img src="Docs/media/onboarding-wallpaper.png" width="49%" alt="Onboarding step where the user picks one of the company wallpapers">
+  <img src="Docs/media/onboarding-dock.png" width="49%" alt="Onboarding step that previews the recommended Dock and offers to add it or replace the current Dock">
+</p>
+<p>
+  <img src="Docs/media/onboarding-default-browser.png" width="49%" alt="Onboarding step that asks the user to confirm Google Chrome as the default browser">
+  <img src="Docs/media/onboarding-complete.png" width="49%" alt="Onboarding window with all five steps completed">
+</p>
+
 ## Requirements
 
 - macOS 15 or later, on Apple silicon or Intel.
