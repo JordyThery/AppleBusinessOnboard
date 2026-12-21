@@ -28,6 +28,13 @@ device management in Apple Business.
   from the system log alongside the app, Installomator and installer logs.
 - **Status on the Mac.** `onboardd status` and `onboardd status --json`
   report both stages.
+- **Built-in titles for untitled items.** Onboarding steps and provisioning
+  items without a title in the settings show a built-in title, subtitle and
+  icon in the user's language, such as Wallpaper, Dock, Default apps or Open
+  Company Portal, instead of the item's id.
+- **Log export folder name.** **Export…** in the log panel names the folder
+  `AppleBusinessOnboardLogs-yyyyMMdd-HHmmss`, without a colon.
+- **New app icon.**
 
 Limits: a device Blueprint is required, the package must be hosted on an
 https server (a GitHub release asset works), the user stays an administrator,
