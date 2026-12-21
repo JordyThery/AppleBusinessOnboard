@@ -392,7 +392,7 @@ import Testing
         #expect(try decoder.decode(DeviceState.self, from: Data(older.utf8)).resetAt == nil)
     }
 
-    /// The custom attribute reads the reset state as not started, then as
+    /// `onboardd status` reads the reset state as not started, then as
     /// usual once the run begins.
     @Test func statusReadsTheResetState() {
         let reset = DeviceState(resetAt: now)

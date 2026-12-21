@@ -11,7 +11,7 @@ public enum ProvisioningNews: Equatable, Sendable {
     case unseenFailure
     /// `requireADE` is set and the Mac was not enrolled through ADE. Neither
     /// stage runs and nothing is shown; the administrator sees exit code 12
-    /// and `not applicable (requireADE)` in the custom attribute.
+    /// and `not applicable (requireADE)` from `onboardd status`.
     case ineligible
 
     /// - Parameters:

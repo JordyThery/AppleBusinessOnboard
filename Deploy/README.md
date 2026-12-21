@@ -7,7 +7,6 @@
 | `be.jordythery.applebusinessonboard.example.mobileconfig` | Every key, as a profile. Generated from the `.plist` below by `Scripts/make-example-profile.sh` |
 | `be.jordythery.applebusinessonboard.example.plist` | Every key, with its default and effect in a comment |
 | `managed-login-items.mobileconfig` | Approves the launchd jobs, so users cannot disable them in Login Items |
-| `custom-attribute-onboard-status.sh` | Intune custom attribute reporting both stages |
 
 ## Uploading the settings profile
 

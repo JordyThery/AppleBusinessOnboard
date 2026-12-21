@@ -2,8 +2,7 @@ import Foundation
 import Testing
 @testable import OnboardCore
 
-/// The background-items profile and the custom attribute script, which the
-/// app itself never exercises.
+/// The background-items profile, which the app itself never exercises.
 @Suite struct OperationsArtifactTests {
     private var repoRoot: URL {
         URL(filePath: #filePath)
@@ -54,19 +53,4 @@ import Testing
         }
     }
 
-    @Test func theCustomAttributePointsAtWhereWeActuallyInstall() throws {
-        let script = try String(
-            contentsOf: repoRoot.appending(path: "Deploy/custom-attribute-onboard-status.sh"),
-            encoding: .utf8
-        )
-        // The install path used by build-pkg.sh.
-        #expect(script.contains("/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"))
-
-        // Always exit 0: Intune treats a non-zero exit as a script failure.
-        #expect(script.contains("not installed"))
-        #expect(!script.contains("exit 1"), "every path must exit 0 so the value is reported, not an error")
-
-        // `status` is read-only in zsh.
-        #expect(!script.contains("\nstatus="), "do not assign to `status` in zsh")
-    }
 }

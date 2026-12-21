@@ -3,7 +3,7 @@ import Testing
 @testable import OnboardCLI
 @testable import OnboardCore
 
-/// The single line reported by `onboardd status` and the custom attribute.
+/// The single line reported by `onboardd status`.
 @Suite struct StatusReportingTests {
     private func device(complete: Bool, items: [String: ItemOutcome]) -> DeviceState {
         var state = DeviceState()
@@ -74,7 +74,7 @@ import Testing
             onboarding: ("jordy", user(complete: true, items: [:]))
         )
         #expect(!line.contains("\n"))
-        #expect(line.count < 256, "custom attribute values should stay short and readable")
+        #expect(line.count < 256, "the status line should stay short and readable")
     }
 
     /// The console user's store is used, since reporting runs as root.

@@ -48,7 +48,7 @@ struct ValidateConfig: ParsableCommand {
 
 struct Status: ParsableCommand {
     static let configuration = CommandConfiguration(
-        abstract: "Summarize both stages (usable as an Intune custom attribute)."
+        abstract: "Summarize both stages on this Mac."
     )
 
     @Flag(name: .customLong("json"), help: "Emit JSON instead of a single line.")
@@ -76,7 +76,7 @@ struct Status: ParsableCommand {
         return (console.name, (try? store.loadUserState()) ?? nil)
     }
 
-    /// One line, as stored by an Intune custom attribute.
+    /// One line, for a quick check in Terminal or a remote session.
     static func singleLine(
         device: DeviceState?,
         onboarding: (user: String, state: UserState?)?,
