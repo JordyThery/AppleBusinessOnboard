@@ -85,13 +85,13 @@ import Testing
         #expect(resolved(ProvisioningStrings.progressCaption(completed: 2, total: 7), in: "fr") == "2 sur 7 terminés")
         #expect(resolved(ProvisioningStrings.progressCaption(completed: 2, total: 7), in: "sv") == "2 av 7 klara")
         #expect(
-            resolved(ProvisioningStrings.stepCaption(item: "Microsoft Edge", step: 2, total: 4), in: "sv")
-                == "Microsoft Edge (steg 2 av 4)"
+            resolved(ProvisioningStrings.stepCaption(item: "Google Chrome", step: 2, total: 4), in: "sv")
+                == "Google Chrome (steg 2 av 4)"
         )
 
         #expect(
-            resolved(ProvisioningStrings.stepCaption(item: "Microsoft Edge", step: 2, total: 4), in: "nl")
-                == "Microsoft Edge (stap 2 van 4)"
+            resolved(ProvisioningStrings.stepCaption(item: "Google Chrome", step: 2, total: 4), in: "nl")
+                == "Google Chrome (stap 2 van 4)"
         )
         #expect(
             resolved(OnboardingStrings.dockOutcome(added: 5, skipped: 1), in: "fr")

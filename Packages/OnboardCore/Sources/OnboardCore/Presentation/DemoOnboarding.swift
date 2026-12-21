@@ -131,9 +131,9 @@ public enum DemoOnboarding {
                     strategies: [.add, .replace],
                     items: [
                         "/System/Applications/Apps.app",
-                        "/Applications/Microsoft Edge.app",
-                        "/Applications/Microsoft Outlook.app",
-                        "/Applications/Microsoft Teams.app",
+                        "/Applications/Google Chrome.app",
+                        "/Applications/Slack.app",
+                        "/Applications/zoom.us.app",
                         "/System/Applications/System Settings.app",
                     ]
                 )),
@@ -145,18 +145,18 @@ public enum DemoOnboarding {
             OnboardingItem(
                 id: "browser",
                 kind: .defaultApps(.init(
-                    browsers: ["com.microsoft.edgemac"],
+                    browsers: ["com.google.Chrome"],
                     explanation: LocalizedText(localized: ["en": "macOS will ask you to confirm the change.", "nl": "macOS vraagt je de wijziging te bevestigen.", "fr": "macOS vous demandera de confirmer la modification.", "sv": "macOS ber dig bekräfta ändringen.", "de": "macOS bittet dich, die Änderung zu bestätigen.", "es": "macOS te pedirá que confirmes el cambio.", "it": "macOS ti chiederà di confermare la modifica."])
                 )),
                 title: LocalizedText(localized: ["en": "Confirm default browser", "nl": "Standaardbrowser bevestigen", "fr": "Confirmer le navigateur par défaut", "sv": "Bekräfta standardwebbläsare", "de": "Standardbrowser bestätigen", "es": "Confirmar el navegador por omisión", "it": "Conferma il browser predefinito"]),
-                subtitle: LocalizedText(localized: ["en": "Confirm Microsoft Edge as default browser.", "nl": "Bevestig Microsoft Edge als standaardbrowser.", "fr": "Confirmez Microsoft Edge comme navigateur par défaut.", "sv": "Bekräfta Microsoft Edge som standardwebbläsare.", "de": "Bestätige Microsoft Edge als Standardbrowser.", "es": "Confirma Microsoft Edge como navegador por omisión.", "it": "Conferma Microsoft Edge come browser predefinito."]),
+                subtitle: LocalizedText(localized: ["en": "Confirm Google Chrome as default browser.", "nl": "Bevestig Google Chrome als standaardbrowser.", "fr": "Confirmez Google Chrome comme navigateur par défaut.", "sv": "Bekräfta Google Chrome som standardwebbläsare.", "de": "Bestätige Google Chrome als Standardbrowser.", "es": "Confirma Google Chrome como navegador por omisión.", "it": "Conferma Google Chrome come browser predefinito."]),
                 icon: .symbol("globe"),
                 required: false
             ),
             OnboardingItem(
                 id: "mail",
                 kind: .defaultApps(.init(
-                    urlSchemes: ["mailto": ["com.microsoft.Outlook", "com.apple.mail"]],
+                    urlSchemes: ["mailto": ["com.readdle.SparkDesktop", "com.apple.mail"]],
                     allowKeepExisting: true
                 )),
                 title: LocalizedText(localized: ["en": "Choose mail app", "nl": "Kies een mailapp", "fr": "Choisissez une app de messagerie", "sv": "Välj e-postapp", "de": "Wähle eine Mail-App", "es": "Elige una app de correo", "it": "Scegli un’app di posta"]),
@@ -165,12 +165,12 @@ public enum DemoOnboarding {
                 required: false
             ),
             OnboardingItem(
-                id: "portal",
-                kind: .open(target: .bundleID("com.microsoft.CompanyPortalMac"), completion: .manual),
-                title: LocalizedText(localized: ["en": "Sign in to Company Portal", "nl": "Aanmelden bij Bedrijfsportal", "fr": "Connectez-vous au Portail d’entreprise", "sv": "Logga in i Företagsportal", "de": "Beim Unternehmensportal anmelden", "es": "Inicia sesión en Portal de empresa", "it": "Accedi a Portale aziendale"]),
-                subtitle: LocalizedText(localized: ["en": "Register this Mac so it can receive company resources.", "nl": "Registreer deze Mac zodat hij bedrijfsresources kan ontvangen.", "fr": "Enregistrez ce Mac pour qu’il reçoive les ressources de l’entreprise.", "sv": "Registrera din Mac så att den kan ta emot företagets resurser.", "de": "Registriere diesen Mac, damit er Unternehmensressourcen erhalten kann.", "es": "Registra este Mac para que pueda recibir los recursos de la empresa.", "it": "Registra questo Mac per ricevere le risorse aziendali."]),
-                icon: .symbol("person.badge.shield.checkmark"),
-                buttonTitle: LocalizedText(localized: ["en": "Open Company Portal", "nl": "Bedrijfsportal openen", "fr": "Ouvrir le Portail d’entreprise", "sv": "Öppna Företagsportal", "de": "Unternehmensportal öffnen", "es": "Abrir Portal de empresa", "it": "Apri Portale aziendale"]),
+                id: "1password",
+                kind: .open(target: .bundleID("com.1password.1password"), completion: .manual),
+                title: LocalizedText(localized: ["en": "Sign in to 1Password", "nl": "Aanmelden bij 1Password", "fr": "Connectez-vous à 1Password", "sv": "Logga in i 1Password", "de": "Bei 1Password anmelden", "es": "Inicia sesión en 1Password", "it": "Accedi a 1Password"]),
+                subtitle: LocalizedText(localized: ["en": "Sign in with your company account to reach the shared passwords.", "nl": "Meld je aan met je bedrijfsaccount om bij de gedeelde wachtwoorden te kunnen.", "fr": "Connectez-vous avec votre compte d’entreprise pour accéder aux mots de passe partagés.", "sv": "Logga in med ditt företagskonto för att komma åt de delade lösenorden.", "de": "Melde dich mit deinem Firmen-Account an, um auf die geteilten Passwörter zuzugreifen.", "es": "Inicia sesión con tu cuenta de empresa para acceder a las contraseñas compartidas.", "it": "Accedi con il tuo account aziendale per usare le password condivise."]),
+                icon: .symbol("key.fill"),
+                buttonTitle: LocalizedText(localized: ["en": "Open 1Password", "nl": "1Password openen", "fr": "Ouvrir 1Password", "sv": "Öppna 1Password", "de": "1Password öffnen", "es": "Abrir 1Password", "it": "Apri 1Password"]),
                 required: false
             ),
         ]

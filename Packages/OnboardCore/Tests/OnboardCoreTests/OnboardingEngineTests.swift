@@ -56,11 +56,11 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     private let system = FakeSystem()
 
     @Test func defaultAppsAutoCompletesWhenEverythingAlreadyMatches() async {
-        system[.browser] = "com.microsoft.edgemac"
+        system[.browser] = "com.google.Chrome"
         system[.scheme("mailto")] = "com.apple.mail"
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
-            urlSchemes: ["mailto": ["com.microsoft.Outlook", "com.apple.mail"]]
+            browsers: ["com.google.Chrome"],
+            urlSchemes: ["mailto": ["com.readdle.SparkDesktop", "com.apple.mail"]]
         )))
         #expect(await OnboardingDerivation.status(of: item, record: nil, probes: system.probes) == .completed)
 
@@ -75,7 +75,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     @Test func defaultAppsSuccessRecordDoesNotBeatAnUnchangedHandler() async {
         system[.browser] = "com.apple.Safari"
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
+            browsers: ["com.google.Chrome"],
             allowKeepExisting: true
         )))
 
@@ -86,21 +86,21 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         #expect(await OnboardingDerivation.status(of: item, record: keptCurrent, probes: system.probes) == .completed)
 
         // Once the handler changes, the step is complete.
-        system[.browser] = "com.microsoft.edgemac"
+        system[.browser] = "com.google.Chrome"
         #expect(await OnboardingDerivation.status(of: item, record: claimedSuccess, probes: system.probes) == .completed)
     }
 
     /// Targets with no installed candidates are ignored; if all are, the
     /// step is complete.
     @Test func uninstalledCandidatesNeverHoldTheStepHostage() async {
-        system[.browser] = "com.microsoft.edgemac"
+        system[.browser] = "com.google.Chrome"
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
+            browsers: ["com.google.Chrome"],
             urlSchemes: ["mailto": ["com.notinstalled.mail"]]
         )))
 
         var probes = system.probes
-        probes.isAppInstalled = { $0 == "com.microsoft.edgemac" }
+        probes.isAppInstalled = { $0 == "com.google.Chrome" }
         #expect(await OnboardingDerivation.status(of: item, record: nil, probes: probes) == .completed,
                 "the absent mailto candidate must not block the matching browser")
 
@@ -137,7 +137,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     @Test func openWithValidatePathIsMeasuredNotTakenOnTrust() async {
         let item = OnboardingItem(
             id: "o",
-            kind: .open(target: .bundleID("com.microsoft.CompanyPortalMac"), completion: .validatePath),
+            kind: .open(target: .bundleID("com.1password.1password"), completion: .validatePath),
             validatePath: "/var/db/enrolled"
         )
         #expect(await OnboardingDerivation.status(of: item, record: nil, probes: system.probes) == .suggested)
@@ -163,10 +163,10 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     }
 
     @Test func alreadySatisfiedStepsGetASkippedRecordSoTheMarkerLogicSeesThem() async throws {
-        system[.browser] = "com.microsoft.edgemac"
+        system[.browser] = "com.google.Chrome"
         let store = try makeStore()
         let engine = OnboardingEngine(
-            items: [OnboardingItem(id: "d", kind: .defaultApps(.init(browsers: ["com.microsoft.edgemac"])))],
+            items: [OnboardingItem(id: "d", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])))],
             store: store,
             probes: system.probes,
             actions: actions
@@ -388,9 +388,9 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
 @Suite @MainActor struct FocusExemptionTests {
     @Test func liftsOnlyForAppsTheOnboardingLaunched() {
         FocusExemptions.removeAll()
-        FocusExemptions.allow("com.microsoft.CompanyPortalMac")
+        FocusExemptions.allow("com.1password.1password")
 
-        #expect(FocusExemptions.allowsBackdropLift(for: "com.microsoft.CompanyPortalMac"))
+        #expect(FocusExemptions.allowsBackdropLift(for: "com.1password.1password"))
         // An app the user opened stays covered…
         #expect(!FocusExemptions.allowsBackdropLift(for: "com.apple.Safari"))
         // …and returning to this app restores the backdrop.
@@ -412,7 +412,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     @Test func anOpenStepCompletesAsSoonAsItLaunches() async {
         let item = OnboardingItem(
             id: "portal",
-            kind: .open(target: .bundleID("com.microsoft.CompanyPortalMac"), completion: .manual)
+            kind: .open(target: .bundleID("com.1password.1password"), completion: .manual)
         )
         let launched = ItemRecord(outcome: .success, status: .awaitingUser)
         let status = await OnboardingDerivation.status(
@@ -441,7 +441,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     @Test func defaultAppsOverlayCompletesTheStepWithoutTouchingTheSystem() async {
         system[.browser] = "com.apple.Safari"
         let (world, actions) = makeDryRun()
-        let item = OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.microsoft.edgemac"])))
+        let item = OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])))
 
         let record = await actions.perform(item, choice: nil)
         #expect(record.outcome == .success)
@@ -458,7 +458,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         let (world, actions) = makeDryRun()
         let item = OnboardingItem(
             id: "portal",
-            kind: .open(target: .bundleID("com.microsoft.CompanyPortalMac"), completion: .validatePath),
+            kind: .open(target: .bundleID("com.1password.1password"), completion: .validatePath),
             validatePath: "/var/db/enrolled"
         )
 

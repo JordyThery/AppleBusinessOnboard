@@ -24,7 +24,7 @@ import Testing
         let configuration = Configuration(onboarding: .init(items: [
             OnboardingItem(
                 id: "register",
-                kind: .open(target: .path("/Applications/Company Portal.app"), completion: .validatePath)
+                kind: .open(target: .path("/Applications/1Password.app"), completion: .validatePath)
             ),
         ]))
         let errors = ConfigValidator.validate(configuration, fileChecks: rootOwnedChecks)

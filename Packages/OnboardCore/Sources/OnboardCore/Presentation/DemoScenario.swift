@@ -20,16 +20,16 @@ public enum DemoScenario {
     /// Preflight duration, before the first item.
     public static let preflightSeconds = 2.0
 
-    public static let failingStepID = "privileges"
+    public static let failingStepID = "zoom"
 
     public static let steps: [Step] = [
         Step(id: "rosetta", start: 2, duration: 2,
              runningStatus: .installing, outcome: .skipped, status: .notNeeded, statusText: nil),
         Step(id: "googlechrome", start: 4, duration: 5,
              runningStatus: .downloading, outcome: .success, status: .installed, statusText: nil),
-        Step(id: "microsoftdefender", start: 9, duration: 5,
+        Step(id: "slack", start: 9, duration: 5,
              runningStatus: .downloading, outcome: .success, status: .installed, statusText: nil),
-        Step(id: "privileges", start: 14, duration: 4,
+        Step(id: "zoom", start: 14, duration: 4,
              runningStatus: .downloading, outcome: .failed, status: .downloadFailed, statusText: nil),
         Step(id: "filevault", start: 18, duration: 3,
              runningStatus: .running, outcome: .success, status: .done,
@@ -145,18 +145,18 @@ public enum DemoScenario {
                         icon: .remote(URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/240px-Google_Chrome_icon_%28February_2022%29.svg.png")!)
                     ),
                     ProvisioningItem(
-                        id: "microsoftdefender",
-                        kind: .installomator(label: "microsoftdefender", options: []),
-                        title: LocalizedText(plain: "Microsoft Defender"),
-                        subtitle: LocalizedText(plain: "Endpoint protection"),
-                        icon: .symbol("shield.lefthalf.filled")
+                        id: "slack",
+                        kind: .installomator(label: "slack", options: []),
+                        title: LocalizedText(plain: "Slack"),
+                        subtitle: LocalizedText(plain: "Team chat"),
+                        icon: .symbol("bubble.left.and.bubble.right.fill")
                     ),
                     ProvisioningItem(
-                        id: "privileges",
-                        kind: .installomator(label: "privileges", options: []),
-                        title: LocalizedText(plain: "Privileges"),
-                        subtitle: LocalizedText(plain: "Temporary admin rights"),
-                        icon: .symbol("key.fill")
+                        id: "zoom",
+                        kind: .installomator(label: "zoom", options: []),
+                        title: LocalizedText(plain: "Zoom"),
+                        subtitle: LocalizedText(plain: "Video meetings"),
+                        icon: .symbol("video.fill")
                     ),
                     ProvisioningItem(
                         id: "filevault",

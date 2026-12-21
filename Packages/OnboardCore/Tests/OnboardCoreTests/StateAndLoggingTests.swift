@@ -17,12 +17,12 @@ import Testing
         #expect(try store.loadDeviceState() == nil)
 
         var state = DeviceState()
-        state.items["m365"] = ItemRecord(outcome: .success, status: .installed)
+        state.items["slack"] = ItemRecord(outcome: .success, status: .installed)
         state.lastRunAt = Date(timeIntervalSince1970: 1_760_000_000)
         try store.saveDeviceState(state)
 
         let loaded = try #require(try store.loadDeviceState())
-        #expect(loaded.items["m365"]?.outcome == .success)
+        #expect(loaded.items["slack"]?.outcome == .success)
         #expect(loaded.completedAt == nil)
     }
 
@@ -178,12 +178,12 @@ import Testing
 
 @Suite struct SnapshotFromRecordsTests {
     private let records: [String: ItemRecord] = [
-        "m365": ItemRecord(outcome: .success, status: .installed),
+        "slack": ItemRecord(outcome: .success, status: .installed),
         "edge": ItemRecord(outcome: .success, status: .installed),
-        "companyportal": ItemRecord(outcome: .skipped, status: .notNeeded),
+        "1password": ItemRecord(outcome: .skipped, status: .notNeeded),
         "teamviewerqs": ItemRecord(outcome: .failed, status: .downloadFailed),
     ]
-    private let ids = ["m365", "edge", "companyportal", "teamviewerqs"]
+    private let ids = ["slack", "edge", "1password", "teamviewerqs"]
 
     /// A completed run keeps its item records when republished.
     @Test func completedRunReportsWhatWasPersisted() {
@@ -488,9 +488,9 @@ private struct FailingRunner: ProcessRunning {
     @Test func summarizeKeepsOnlyMatchingLines() {
         let text = """
         2026-09-17 INFO  : chatty detail nobody needs
-        2026-09-17 REQ   : Downloading MicrosoftOfficeBusinessPro
+        2026-09-17 REQ   : Downloading Slack
         2026-09-17 INFO  : more chatter
-        2026-09-17 REQ   : Installed MicrosoftOfficeBusinessPro
+        2026-09-17 REQ   : Installed Slack
         """
         let summary = LogInspection.summarize(text, patterns: ["REQ"])
         #expect(summary.split(separator: "\n").count == 2)
@@ -552,20 +552,20 @@ private struct FailingRunner: ProcessRunning {
 
     // MARK: - Noise
 
-    /// Hides Microsoft's benign "Package Authoring Error" lines.
+    /// Hides vendor installers' benign "Package Authoring Error" lines.
     @Test func installerNoiseIsDroppedEvenThoughItSaysError() {
         let text = """
-        2026-09-17 11:27:16+02:00 Mac installd[512]: IFJS: Package Authoring Error: access to path "/Library/Managed Preferences/com.microsoft.office.plist" requires <options allow-external-scripts='true'>
-        2026-09-17 11:27:16+02:00 Mac installd[512]: IFJS: Package Authoring Error: access to path "/Applications/Microsoft Teams.app" requires <options allow-external-scripts='true'>
+        2026-09-17 11:27:16+02:00 Mac installd[512]: IFJS: Package Authoring Error: access to path "/Library/Managed Preferences/com.example.vendor.plist" requires <options allow-external-scripts='true'>
+        2026-09-17 11:27:16+02:00 Mac installd[512]: IFJS: Package Authoring Error: access to path "/Applications/zoom.us.app" requires <options allow-external-scripts='true'>
         2026-09-17 11:27:18+02:00 Mac installd[512]: -[IFDInstallController(Private) _buildInstallPlanReturningError:]: location = file://localhost
-        2026-09-17 11:27:20+02:00 Mac installd[512]: Installed "Microsoft Office" ()
+        2026-09-17 11:27:20+02:00 Mac installd[512]: Installed "Slack" ()
         2026-09-17 11:27:21+02:00 Mac installd[512]: Install Failed: Error Domain=PKInstallErrorDomain Code=112
         """
         let cleaned = LogInspection.removeNoise(text, patterns: LogFile.installerNoise)
 
         #expect(!cleaned.contains("IFJS"))
         #expect(!cleaned.contains("_buildInstallPlanReturningError"))
-        #expect(cleaned.contains("Installed \"Microsoft Office\""))
+        #expect(cleaned.contains("Installed \"Slack\""))
         // Real failures remain.
         #expect(cleaned.contains("Install Failed"))
         let summarised = LogInspection.summarize(cleaned, patterns: LogFile.installer.summaryPatterns)
@@ -595,11 +595,11 @@ private struct FailingRunner: ProcessRunning {
         let text = """
         Sep 17 19:15:40 MacBook-Air mobileassetd[111]: SUPreferenceManager: Connection proxy failure with error:Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.softwareupdated was invalidated"
         Sep 17 19:15:40 MacBook-Air mobileassetd[111]: SUPreferenceManager: Failed to get object of required class: NSNumber for key: AutomaticDownload
-        Sep 17 19:15:41 MacBook-Air installd[512]: Installed "Microsoft Edge" (141.0)
+        Sep 17 19:15:41 MacBook-Air installd[512]: Installed "Google Chrome" (141.0)
         """
         let cleaned = LogInspection.removeNoise(text, patterns: LogFile.installerNoise)
         #expect(!cleaned.contains("SUPreferenceManager"))
-        #expect(cleaned.contains("Installed \"Microsoft Edge\""))
+        #expect(cleaned.contains("Installed \"Google Chrome\""))
     }
 
     // MARK: - MDM tab
@@ -739,10 +739,10 @@ private struct FailingRunner: ProcessRunning {
     /// Installomator's `: LEVEL : label :` prefix is removed.
     @Test func stripsInstallomatorScaffolding() {
         let lines = LogInspection.lines(
-            "2026-09-17 01:53:39 : REQ   : microsoftofficebusinesspro : Downloading https://go.microsoft.com/fwlink"
+            "2026-09-17 01:53:39 : REQ   : slack : Downloading https://slack.com/ssb/download-osx-universal"
         )
         #expect(lines[0].time == "01:53:39")
-        #expect(lines[0].message == "Downloading https://go.microsoft.com/fwlink")
+        #expect(lines[0].message == "Downloading https://slack.com/ssb/download-osx-universal")
     }
 
     @Test func stripsInstallLogProcessPrefix() {
@@ -765,8 +765,8 @@ private struct FailingRunner: ProcessRunning {
     /// Paths containing "Error" do not mark a line as an error.
     @Test func thirdPartyLinesAreOnlyRedWhenTheyReallyFail() {
         let benign = LogInspection.lines("""
-        2026-09-18 10:03:22-07 air installer[1434]: PackageKit: Registered bundle file:///Applications/OneDrive.app/Contents/SharedSupport/Microsoft%20Error%20Reporting.app/ for uid 0
-        2026-09-18 10:03:46-07 air installd[540]: Installed "Microsoft Edge" ()
+        2026-09-18 10:03:22-07 air installer[1434]: PackageKit: Registered bundle file:///Applications/Example.app/Contents/SharedSupport/Vendor%20Error%20Reporting.app/ for uid 0
+        2026-09-18 10:03:46-07 air installd[540]: Installed "Google Chrome" ()
         """)
         #expect(benign.allSatisfy { $0.level == .normal }, "\(benign.map(\.level))")
 

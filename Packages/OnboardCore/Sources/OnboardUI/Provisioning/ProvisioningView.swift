@@ -309,7 +309,7 @@ public struct ProvisioningView: View {
         .padding(.bottom, 14)
     }
 
-    /// "Microsoft Edge (step 2 of 4)" while running; the outcome once done.
+    /// "Google Chrome (step 2 of 4)" while running; the outcome once done.
     @ViewBuilder
     private var caption: some View {
         if let current = display.currentRow, display.totalCount > 0 {

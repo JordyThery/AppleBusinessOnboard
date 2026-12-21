@@ -79,7 +79,7 @@ public struct LogFile: Identifiable, Equatable, Sendable {
 
     /// install.log lines that contain "Error" but are not failures:
     ///
-    /// - `IFJS: Package Authoring Error`, logged many times by Microsoft
+    /// - `IFJS: Package Authoring Error`, logged many times by vendor
     ///   installers that succeed.
     /// - `_buildInstallPlanReturningError:`, logged by `installd` for every
     ///   install plan.
@@ -147,7 +147,7 @@ public enum LogInspection {
         /// This app's log: "failed", "could not" and "unable to" are errors.
         case ourPhrasing
         /// Other logs: only explicit error markers, since paths such as
-        /// `Microsoft Error Reporting.app` are common.
+        /// an `Error Reporting.app` inside another app's bundle are common.
         case explicitOnly
     }
 

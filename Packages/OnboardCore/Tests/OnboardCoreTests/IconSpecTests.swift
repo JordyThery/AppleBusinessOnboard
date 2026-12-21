@@ -5,7 +5,7 @@ import Testing
     @Test func parsesAllForms() {
         #expect(IconSpec(configString: "symbol:square.grid.2x2") == .symbol("square.grid.2x2"))
         #expect(IconSpec(configString: "/Applications/Safari.app") == .path("/Applications/Safari.app"))
-        #expect(IconSpec(configString: "bundleid:com.microsoft.edgemac") == .bundleID("com.microsoft.edgemac"))
+        #expect(IconSpec(configString: "bundleid:com.google.Chrome") == .bundleID("com.google.Chrome"))
         if case .remote(let url)? = IconSpec(configString: "https://example.com/logo.png") {
             #expect(url.host() == "example.com")
         } else {

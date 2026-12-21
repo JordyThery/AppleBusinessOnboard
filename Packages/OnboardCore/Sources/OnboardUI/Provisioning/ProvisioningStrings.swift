@@ -134,7 +134,7 @@ enum ProvisioningStrings {
         )
     }
 
-    /// e.g. "Microsoft Edge (step 2 of 4)".
+    /// e.g. "Google Chrome (step 2 of 4)".
     static func stepCaption(item: String, step: Int, total: Int) -> LocalizedStringResource {
         .module(
             "\(item) (step \(step) of \(total))",

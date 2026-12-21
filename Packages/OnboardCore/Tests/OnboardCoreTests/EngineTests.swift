@@ -51,14 +51,14 @@ final class FakeProcessRunner: ProcessRunning, @unchecked Sendable {
 
     @Test func buildsArgumentsWithDebugZeroLast() async {
         let runner = FakeProcessRunner()
-        let item = ProvisioningItem(id: "edge", kind: .installomator(label: "microsoftedge", options: ["INSTALL=force"]))
+        let item = ProvisioningItem(id: "edge", kind: .installomator(label: "googlechromepkg", options: ["INSTALL=force"]))
         let result = await ProvisioningActionRunner.execute(item, context: context(runner: runner))
 
         #expect(result.outcome == .success)
         let invocation = runner.invocations[0]
         #expect(invocation.executable == "/bin/zsh")
         #expect(invocation.arguments == [
-            "/fake/Installomator.sh", "microsoftedge",
+            "/fake/Installomator.sh", "googlechromepkg",
             "NOTIFY=silent", "INSTALL=force", "DEBUG=0",
         ])
         #expect(invocation.timeout == .seconds(1800))
@@ -66,7 +66,7 @@ final class FakeProcessRunner: ProcessRunning, @unchecked Sendable {
 
     @Test func missingInstallomatorFails() async {
         let runner = FakeProcessRunner()
-        let item = ProvisioningItem(id: "edge", kind: .installomator(label: "microsoftedge", options: []))
+        let item = ProvisioningItem(id: "edge", kind: .installomator(label: "googlechromepkg", options: []))
         let result = await ProvisioningActionRunner.execute(item, context: context(runner: runner, exists: false))
         #expect(result.outcome == .failed)
         #expect(runner.invocations.isEmpty)
@@ -87,8 +87,8 @@ final class FakeProcessRunner: ProcessRunning, @unchecked Sendable {
     @Test func validatePathAppliesAfterSuccess() async {
         let runner = FakeProcessRunner()
         let item = ProvisioningItem(
-            id: "m365",
-            kind: .installomator(label: "microsoftofficebusinesspro", options: []),
+            id: "slack",
+            kind: .installomator(label: "slack", options: []),
             validatePath: "/Applications/Missing.app"
         )
         // Installomator script "exists", validatePath does not.

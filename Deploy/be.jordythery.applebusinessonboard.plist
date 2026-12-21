@@ -20,14 +20,10 @@
 				<key>items</key>
 				<array>
 					<string>/System/Applications/Apps.app</string>
-					<string>/Applications/Microsoft Edge.app</string>
-					<string>/Applications/Microsoft Outlook.app</string>
-					<string>/Applications/Microsoft Teams.app</string>
-					<string>/Applications/Microsoft Word.app</string>
-					<string>/Applications/Microsoft Excel.app</string>
-					<string>/Applications/Microsoft PowerPoint.app</string>
-					<string>/Applications/Company Portal.app</string>
-					<string>/Applications/TeamViewerQS.app</string>
+					<string>/Applications/Google Chrome.app</string>
+					<string>/Applications/Slack.app</string>
+					<string>/Applications/zoom.us.app</string>
+					<string>/Applications/1Password.app</string>
 					<string>/System/Applications/System Settings.app</string>
 				</array>
 				<key>kind</key>
@@ -39,28 +35,23 @@
 			</dict>
 			<dict>
 				<key>browser</key>
-				<string>com.microsoft.edgemac</string>
+				<string>com.google.Chrome</string>
 				<key>id</key>
 				<string>defaults</string>
 				<key>kind</key>
 				<string>defaultApps</string>
-				<key>urlSchemes</key>
-				<dict>
-					<key>mailto</key>
-					<string>com.microsoft.Outlook</string>
-				</dict>
 			</dict>
 			<dict>
 				<key>completion</key>
 				<string>manual</string>
 				<key>id</key>
-				<string>register</string>
+				<string>1password</string>
 				<key>kind</key>
 				<string>open</string>
 				<key>target</key>
-				<string>/Applications/Company Portal.app</string>
+				<string>/Applications/1Password.app</string>
 				<key>title</key>
-				<string>Register this Mac in Company Portal</string>
+				<string>Sign in to 1Password</string>
 			</dict>
 		</array>
 	</dict>
@@ -70,7 +61,7 @@
 		<array/>
 		<key>warnURLs</key>
 		<array>
-			<string>https://officecdn.microsoft.com</string>
+			<string>https://dl.google.com</string>
 		</array>
 	</dict>
 	<key>organization</key>
@@ -97,53 +88,53 @@
 		<array>
 			<dict>
 				<key>icon</key>
-				<string>https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Microsoft_365_%282022%29.svg/240px-Microsoft_365_%282022%29.svg.png</string>
+				<string>https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Google_Chrome_icon_%28February_2022%29.svg/240px-Google_Chrome_icon_%28February_2022%29.svg.png</string>
 				<key>id</key>
-				<string>m365</string>
+				<string>chrome</string>
 				<key>kind</key>
 				<string>installomator</string>
 				<key>label</key>
-				<string>microsoftofficebusinesspro</string>
+				<string>googlechromepkg</string>
 				<key>title</key>
-				<string>Microsoft 365</string>
+				<string>Google Chrome</string>
 				<key>validatePath</key>
-				<string>/Applications/Microsoft Outlook.app</string>
+				<string>/Applications/Google Chrome.app</string>
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Microsoft_Edge_logo_%282019%29.svg/240px-Microsoft_Edge_logo_%282019%29.svg.png</string>
+				<string>bundleid:com.tinyspeck.slackmacgap</string>
 				<key>id</key>
-				<string>edge</string>
+				<string>slack</string>
 				<key>kind</key>
 				<string>installomator</string>
 				<key>label</key>
-				<string>microsoftedge</string>
+				<string>slack</string>
 				<key>title</key>
-				<string>Microsoft Edge</string>
+				<string>Slack</string>
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>bundleid:com.microsoft.CompanyPortalMac</string>
+				<string>bundleid:us.zoom.xos</string>
 				<key>id</key>
-				<string>companyportal</string>
+				<string>zoom</string>
 				<key>kind</key>
 				<string>installomator</string>
 				<key>label</key>
-				<string>microsoftcompanyportal</string>
+				<string>zoom</string>
 				<key>title</key>
-				<string>Company Portal</string>
+				<string>Zoom</string>
 			</dict>
 			<dict>
 				<key>icon</key>
-				<string>bundleid:com.teamviewer.TeamViewerQS</string>
+				<string>bundleid:com.1password.1password</string>
 				<key>id</key>
-				<string>teamviewerqs</string>
+				<string>1password</string>
 				<key>kind</key>
 				<string>installomator</string>
 				<key>label</key>
-				<string>teamviewerqs</string>
+				<string>1password8</string>
 				<key>title</key>
-				<string>TeamViewer QuickSupport</string>
+				<string>1Password</string>
 			</dict>
 		</array>
 		<key>showDeviceInfo</key>

@@ -29,7 +29,7 @@ import Testing
                         subtitle: LocalizedText(plain: "Browser"),
                         icon: .symbol("globe")
                     ),
-                    ProvisioningItem(id: "defender", kind: .installomator(label: "microsoftdefender", options: [])),
+                    ProvisioningItem(id: "zoom", kind: .installomator(label: "zoom", options: [])),
                     ProvisioningItem(
                         id: "optional-thing",
                         kind: .wait(seconds: 1, message: nil),
@@ -50,7 +50,7 @@ import Testing
     @Test func mergesConfigOrderWithSnapshotState() {
         let snapshot = ProgressSnapshot(engineState: .running, items: [
             // Out of order: configuration order is used.
-            .init(id: "defender", outcome: .running, status: .downloading),
+            .init(id: "zoom", outcome: .running, status: .downloading),
             .init(id: "chrome", outcome: .success, status: .installed),
         ])
         let display = ProvisioningDisplay.make(
@@ -59,7 +59,7 @@ import Testing
             preferredLanguages: ["en"]
         )
 
-        #expect(display.rows.map(\.id) == ["chrome", "defender", "optional-thing"])
+        #expect(display.rows.map(\.id) == ["chrome", "zoom", "optional-thing"])
         #expect(display.rows[0].outcome == .success)
         #expect(display.rows[0].title == "Chrome")
         #expect(display.rows[0].subtitle == "Browser")
@@ -83,7 +83,7 @@ import Testing
 
     @Test func fallsBackToItemIDWhenConfigHasNoTitle() {
         let display = ProvisioningDisplay.make(configuration: configuration(), snapshot: nil)
-        #expect(display.rows[1].title == "defender")
+        #expect(display.rows[1].title == "zoom")
     }
 
     @Test func disabledItemsNeverReachTheUI() {
@@ -132,7 +132,7 @@ import Testing
     @Test func skippedCountsAsCompleteAndProgressIsAFraction() {
         let snapshot = ProgressSnapshot(engineState: .running, items: [
             .init(id: "chrome", outcome: .success, status: .installed),
-            .init(id: "defender", outcome: .skipped, status: .notNeeded),
+            .init(id: "zoom", outcome: .skipped, status: .notNeeded),
             .init(id: "optional-thing", outcome: .running, status: .waiting),
         ])
         let display = ProvisioningDisplay.make(configuration: configuration(), snapshot: snapshot)

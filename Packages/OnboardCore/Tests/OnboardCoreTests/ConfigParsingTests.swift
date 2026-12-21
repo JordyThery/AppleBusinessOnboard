@@ -14,25 +14,25 @@ import Testing
             ] as [String: Any],
             "requireADE": false,
             "network": [
-                "warnURLs": ["https://officecdn.microsoft.com"],
+                "warnURLs": ["https://dl.google.com"],
             ] as [String: Any],
             "provisioning": [
                 "title": ["en": "Installing apps", "nl": "Installeren van apps"],
                 "showDeviceInfo": true,
                 "items": [
                     [
-                        "id": "m365",
+                        "id": "slack",
                         "kind": "installomator",
-                        "label": "microsoftofficebusinesspro",
-                        "title": "Microsoft 365",
+                        "label": "slack",
+                        "title": "Slack",
                         "icon": "symbol:square.grid.2x2",
-                        "validatePath": "/Applications/Microsoft Outlook.app",
+                        "validatePath": "/Applications/Spark Desktop.app",
                     ] as [String: Any],
                     [
                         "id": "edge",
                         "kind": "installomator",
-                        "label": "microsoftedge",
-                        "title": "Microsoft Edge",
+                        "label": "googlechromepkg",
+                        "title": "Google Chrome",
                     ] as [String: Any],
                     [
                         "id": "pause",
@@ -53,18 +53,18 @@ import Testing
                         "kind": "dock",
                         "dockStrategy": "replace",
                         "waitForItemsTimeout": 300,
-                        "items": ["/System/Applications/Apps.app", "/Applications/Microsoft Edge.app"],
+                        "items": ["/System/Applications/Apps.app", "/Applications/Google Chrome.app"],
                     ] as [String: Any],
                     [
                         "id": "defaults",
                         "kind": "defaultApps",
-                        "browser": "com.microsoft.edgemac",
-                        "urlSchemes": ["mailto": "com.microsoft.Outlook"],
+                        "browser": "com.google.Chrome",
+                        "urlSchemes": ["mailto": "com.readdle.SparkDesktop"],
                     ] as [String: Any],
                     [
                         "id": "register",
                         "kind": "open",
-                        "target": "/Applications/Company Portal.app",
+                        "target": "/Applications/1Password.app",
                         "completion": "manual",
                     ] as [String: Any],
                 ],
@@ -84,9 +84,9 @@ import Testing
 
         let items = try #require(config.provisioning?.items)
         #expect(items.count == 3)
-        #expect(items[0].id == "m365")
+        #expect(items[0].id == "slack")
         if case .installomator(let label, let options) = items[0].kind {
-            #expect(label == "microsoftofficebusinesspro")
+            #expect(label == "slack")
             #expect(options.isEmpty)
         } else {
             Issue.record("expected installomator kind")
@@ -169,8 +169,8 @@ import Testing
                 [
                     "id": "defaults",
                     "kind": "defaultApps",
-                    "browser": ["com.microsoft.edgemac", "com.apple.Safari"],
-                    "urlSchemes": ["mailto": ["com.microsoft.Outlook", "com.apple.mail"]],
+                    "browser": ["com.google.Chrome", "com.apple.Safari"],
+                    "urlSchemes": ["mailto": ["com.readdle.SparkDesktop", "com.apple.mail"]],
                     "allowKeepExisting": true,
                 ] as [String: Any],
             ],
@@ -194,8 +194,8 @@ import Testing
         guard case .defaultApps(let apps) = items[2].kind else {
             Issue.record("expected defaultApps"); return
         }
-        #expect(apps.browsers == ["com.microsoft.edgemac", "com.apple.Safari"])
-        #expect(apps.urlSchemes["mailto"] == ["com.microsoft.Outlook", "com.apple.mail"])
+        #expect(apps.browsers == ["com.google.Chrome", "com.apple.Safari"])
+        #expect(apps.urlSchemes["mailto"] == ["com.readdle.SparkDesktop", "com.apple.mail"])
         #expect(apps.allowKeepExisting)
     }
 
@@ -231,7 +231,7 @@ import Testing
     /// `launchOnCompletion`.
     @Test func launchOnCompletionParsesEveryTargetForm() throws {
         for (raw, expected) in [
-            ("bundleid:com.microsoft.CompanyPortalMac", OnboardingItem.OpenTarget.bundleID("com.microsoft.CompanyPortalMac")),
+            ("bundleid:com.1password.1password", OnboardingItem.OpenTarget.bundleID("com.1password.1password")),
             ("/Applications/Safari.app", .path("/Applications/Safari.app")),
             ("https://example.com/welcome", .url(URL(string: "https://example.com/welcome")!)),
         ] {

@@ -59,11 +59,11 @@ private struct FakeRoot: OnboardingRootServicing {
     @Test func dockSkipsMissingAddsPresentAndRestartsOnce() async {
         let context = makeContext(
             existing: ["/Applications/Edge.app"],
-            apps: ["com.microsoft.CompanyPortalMac": "/Applications/Company Portal.app"]
+            apps: ["com.1password.1password": "/Applications/1Password.app"]
         )
         let item = OnboardingItem(id: "dock", kind: .dock(.init(
             strategies: [.add, .replace],
-            items: ["/Applications/Edge.app", "/Applications/Nope.app", "bundleid:com.microsoft.CompanyPortalMac"]
+            items: ["/Applications/Edge.app", "/Applications/Nope.app", "bundleid:com.1password.1password"]
         )))
         let record = await OnboardingActionRunner(context: context).perform(item, choice: .dock(.replace))
 
@@ -139,29 +139,29 @@ private struct FakeRoot: OnboardingRootServicing {
     /// The utiluti arguments: `url set <scheme> <id>` and `type set <uti> <id>`.
     @Test func defaultAppsUsesUtilutisRealSubcommands() async {
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
-            urlSchemes: ["mailto": ["com.microsoft.Outlook"]],
-            types: ["com.adobe.pdf": ["com.microsoft.edgemac"]]
+            browsers: ["com.google.Chrome"],
+            urlSchemes: ["mailto": ["com.readdle.SparkDesktop"]],
+            types: ["com.adobe.pdf": ["com.google.Chrome"]]
         )))
         let context = makeContext(apps: [
-            "com.microsoft.edgemac": "/Applications/Microsoft Edge.app",
-            "com.microsoft.Outlook": "/Applications/Microsoft Outlook.app",
+            "com.google.Chrome": "/Applications/Google Chrome.app",
+            "com.readdle.SparkDesktop": "/Applications/Spark Desktop.app",
         ])
         let record = await OnboardingActionRunner(context: context).perform(item, choice: nil)
         #expect(record.outcome == .success)
 
         let calls = runner.calls.filter { $0.tool == "utiluti" }.map(\.arguments)
-        #expect(calls.contains(["url", "set", "http", "com.microsoft.edgemac"]))
-        #expect(calls.contains(["url", "set", "mailto", "com.microsoft.Outlook"]))
-        #expect(calls.contains(["type", "set", "com.adobe.pdf", "com.microsoft.edgemac"]))
+        #expect(calls.contains(["url", "set", "http", "com.google.Chrome"]))
+        #expect(calls.contains(["url", "set", "mailto", "com.readdle.SparkDesktop"]))
+        #expect(calls.contains(["type", "set", "com.adobe.pdf", "com.google.Chrome"]))
         #expect(calls.count == 3)
     }
 
     /// Targets with no installed candidates are skipped.
     @Test func defaultAppsSkipsWhenNoCandidateIsInstalled() async {
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
-            urlSchemes: ["mailto": ["com.microsoft.Outlook"]]
+            browsers: ["com.google.Chrome"],
+            urlSchemes: ["mailto": ["com.readdle.SparkDesktop"]]
         )))
         let record = await OnboardingActionRunner(context: makeContext()).perform(item, choice: nil)
         #expect(record.outcome == .skipped)
@@ -172,20 +172,20 @@ private struct FakeRoot: OnboardingRootServicing {
     /// Installed targets are set; missing ones are skipped.
     @Test func defaultAppsActsOnInstalledTargetsAndSkipsAbsentOnes() async {
         let item = OnboardingItem(id: "d", kind: .defaultApps(.init(
-            browsers: ["com.microsoft.edgemac"],
+            browsers: ["com.google.Chrome"],
             urlSchemes: ["mailto": ["com.notinstalled.mail"]]
         )))
-        let context = makeContext(apps: ["com.microsoft.edgemac": "/Applications/Microsoft Edge.app"])
+        let context = makeContext(apps: ["com.google.Chrome": "/Applications/Google Chrome.app"])
         let record = await OnboardingActionRunner(context: context).perform(item, choice: nil)
         #expect(record.outcome == .success)
         let calls = runner.calls.filter { $0.tool == "utiluti" }.map(\.arguments)
-        #expect(calls == [["url", "set", "http", "com.microsoft.edgemac"]])
+        #expect(calls == [["url", "set", "http", "com.google.Chrome"]])
     }
 
     @Test func defaultAppsRefusalIsRetryableAndNamesTheTarget() async {
         runner.stub("utiluti", exitCode: 1)
-        let item = OnboardingItem(id: "d", kind: .defaultApps(.init(browsers: ["com.microsoft.edgemac"])))
-        let context = makeContext(apps: ["com.microsoft.edgemac": "/Applications/Microsoft Edge.app"])
+        let item = OnboardingItem(id: "d", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])))
+        let context = makeContext(apps: ["com.google.Chrome": "/Applications/Google Chrome.app"])
         let record = await OnboardingActionRunner(context: context).perform(item, choice: nil)
         #expect(record.outcome == .failed)
         #expect(record.status == .awaitingUser)
