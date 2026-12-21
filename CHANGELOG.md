@@ -39,3 +39,44 @@ device management in Apple Business.
 Limits: a device Blueprint is required, the package must be hosted on an
 https server (a GitHub release asset works), the user stays an administrator,
 and status is only available on the Mac.
+
+### Since 1.0.0-beta.1
+
+- **Retry after preflight failures.** When preflight has failed three times,
+  **Retry failed items** is offered too, over Setup Assistant next to
+  **Continue anyway** and at login. A retry checks preflight and sets the
+  device name again before running the items. Before, such a Mac was only
+  provisioned again after `reset --device`. Failures less than 30 seconds
+  apart count as one attempt, so a network that is still coming up after a
+  restart no longer uses up all three attempts.
+- **Setup that stops making progress.** If nothing changes over Setup
+  Assistant for longer than the running item's `timeout` plus two minutes,
+  the window says that setup is taking longer than expected and offers
+  **Continue anyway**.
+- **No more hangs.** Setup could stop indefinitely when a helper program
+  finished very quickly; this affected provisioning items and onboarding
+  steps. A wallpaper download is no longer cut off when the service stops
+  shortly after starting, and has a time limit, so the step can no longer
+  show its spinner forever.
+- **Continue in the onboarding guide.** On an unfinished optional step,
+  Continue skips it and moves on. On a required step that is not done, it
+  stays and says that the step is required, instead of moving to a skipped
+  step. Continue never starts a step. Reported by
+  [@peterwreiber](https://github.com/peterwreiber).
+- **The guide closes when it is complete.** Continue becomes **Done** as soon
+  as the completion marker is written, also while skipped steps are still
+  listed. Reported by [@peterwreiber](https://github.com/peterwreiber).
+- **Interrupted steps.** A step that was running when the app quit is offered
+  again at the next launch, and a skipped step that later runs is no longer
+  listed as skipped. Reported by
+  [@peterwreiber](https://github.com/peterwreiber).
+- **Dock wait.** A Dock step that waits for apps (`waitForItemsTimeout`) shows
+  which apps it waits for and the time left, for example "Waiting for Google
+  Chrome… 4:30". Only the step that is running shows a spinner. Reported by
+  [@peterwreiber](https://github.com/peterwreiber).
+- **Clearer `onboard.log`.** It records when the window over Setup Assistant
+  actually closes, logs "daemon not answering" once per launch, and marks the
+  completion line of a dry run "(dry run, not saved)". An `open` step that
+  has opened its app is logged as waiting for the user, and is stored as done
+  once its `validatePath` exists. Reported by
+  [@peterwreiber](https://github.com/peterwreiber).

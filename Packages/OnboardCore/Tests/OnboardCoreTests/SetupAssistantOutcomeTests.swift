@@ -162,7 +162,8 @@ import Testing
             snapshot: snapshot(.preflightFailed, badOutcome: .pending, retriesExhausted: true)
         )
         #expect(exhausted.setupAssistantOutcome == .offersContinueAnyway)
-        #expect(!exhausted.canRetry)
+        // Since 1.0.0 (3) Retry failed items checks preflight again.
+        #expect(exhausted.canRetry)
     }
 
     /// With `allowContinueOnError`, a preflight failure does not close the

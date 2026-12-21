@@ -68,6 +68,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         public let required: Bool
         /// Attempts in the current round.
         public let attempts: Int
+        /// The item's `timeout` in seconds, for the stall watchdog.
+        public let timeout: Int?
 
         public init(
             id: String,
@@ -79,7 +81,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
             status: StatusKind = .waiting,
             statusText: String? = nil,
             required: Bool = true,
-            attempts: Int = 0
+            attempts: Int = 0,
+            timeout: Int? = nil
         ) {
             self.id = id
             self.title = title
@@ -91,6 +94,7 @@ public struct ProvisioningDisplay: Equatable, Sendable {
             self.statusText = statusText
             self.required = required
             self.attempts = attempts
+            self.timeout = timeout
         }
     }
 
@@ -142,6 +146,20 @@ public struct ProvisioningDisplay: Equatable, Sendable {
     public let startedAt: Date?
     /// A failed run that the daemon will not retry automatically.
     public let retriesExhausted: Bool
+    /// `requireADE` excludes this Mac; nothing can be retried.
+    public let ineligible: Bool
+    /// The profile was read. Without one, a retry has nothing to run.
+    public let hasConfiguration: Bool
+    /// Nothing has changed for longer than the run can take: see
+    /// `ProvisioningWatchdog`. Set by the view model.
+    public private(set) var isStalled = false
+
+    /// A copy with the watchdog's verdict.
+    public func stalled(_ stalled: Bool) -> ProvisioningDisplay {
+        var copy = self
+        copy.isStalled = stalled
+        return copy
+    }
 
     public init(
         phase: Phase,
@@ -152,7 +170,9 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         dryRun: Bool = false,
         updatedAt: Date? = nil,
         startedAt: Date? = nil,
-        retriesExhausted: Bool = false
+        retriesExhausted: Bool = false,
+        ineligible: Bool = false,
+        hasConfiguration: Bool = true
     ) {
         self.phase = phase
         self.header = header
@@ -163,6 +183,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         self.updatedAt = updatedAt
         self.startedAt = startedAt
         self.retriesExhausted = retriesExhausted
+        self.ineligible = ineligible
+        self.hasConfiguration = hasConfiguration
     }
 
     // MARK: - Derived
@@ -188,9 +210,17 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         rows.first { $0.outcome == .running }
     }
 
-    /// Offered when a finished run has failed items.
+    /// Offered when a finished run has failed items, or when preflight
+    /// has used its automatic attempts. Not on an ineligible Mac, in a dry
+    /// run, or without a profile: a retry could not change the result.
     public var canRetry: Bool {
-        phase == .completedWithErrors && failedCount > 0
+        if phase == .completedWithErrors { return failedCount > 0 }
+        return canRetryPreflight
+    }
+
+    /// Preflight failed three times; Retry failed items checks again.
+    public var canRetryPreflight: Bool {
+        phase == .preflightFailed && retriesExhausted && !ineligible && !dryRun && hasConfiguration
     }
 
     /// Whether the result is final: a new daemon start would not change it
@@ -214,7 +244,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
     }
 
     public var setupAssistantOutcome: SetupAssistantOutcome {
-        guard phase.isFinished else { return .inProgress }
+        // A stalled run never holds Setup Assistant for good.
+        guard phase.isFinished else { return isStalled ? .offersContinueAnyway : .inProgress }
         if phase == .completed { return .closesAutomatically }
         // A dry run never holds Setup Assistant.
         if dryRun { return .closesAutomatically }
@@ -226,7 +257,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
     /// daemon start runs the failed items again. Retry failed items is
     /// not offered until this round has settled.
     public var isRetryingAutomatically: Bool {
-        phase == .completedWithErrors && failedCount > 0 && !isSettled
+        if phase == .preflightFailed { return !ineligible && hasConfiguration && !isSettled }
+        return phase == .completedWithErrors && failedCount > 0 && !isSettled
     }
 
     /// The attempt running now, or the next automatic one while the daemon
@@ -291,7 +323,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
                     status: state?.status ?? .waiting,
                     statusText: state?.statusText,
                     required: item.required,
-                    attempts: state?.attempts ?? 0
+                    attempts: state?.attempts ?? 0,
+                    timeout: item.timeout
                 )
             }
         } else {
@@ -317,7 +350,9 @@ public struct ProvisioningDisplay: Equatable, Sendable {
             dryRun: configuration?.dryRun ?? false,
             updatedAt: snapshot?.updatedAt,
             startedAt: snapshot?.startedAt,
-            retriesExhausted: snapshot?.retriesExhausted ?? false
+            retriesExhausted: snapshot?.retriesExhausted ?? false,
+            ineligible: snapshot?.ineligible ?? false,
+            hasConfiguration: configuration != nil
         )
     }
 
@@ -325,5 +360,38 @@ public struct ProvisioningDisplay: Equatable, Sendable {
     private static func nonEmpty(_ text: String?) -> String? {
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         return text
+    }
+}
+
+/// Notices a daemon that has stopped making progress, so the window over
+/// Setup Assistant can offer Continue anyway instead of staying forever.
+///
+/// Stalled means the progress has not changed for longer than the running
+/// item may take (its `timeout`) plus a margin, or, before any item runs,
+/// longer than the daemon waits for its profile (ten minutes) plus that
+/// margin. Finished runs are never stalled.
+public enum ProvisioningWatchdog {
+    /// Added to every limit.
+    public static let margin: TimeInterval = 120
+    /// Before items run: connecting, waiting for the profile, preflight.
+    public static let beforeItemsLimit: TimeInterval = 600 + margin
+
+    /// How long the progress may stay unchanged in this state; nil when
+    /// the run is finished.
+    public static func limit(for display: ProvisioningDisplay) -> TimeInterval? {
+        guard !display.phase.isFinished else { return nil }
+        if display.phase == .running, let timeout = display.currentRow?.timeout {
+            return TimeInterval(timeout) + margin
+        }
+        return beforeItemsLimit
+    }
+
+    public static func isStalled(
+        _ display: ProvisioningDisplay,
+        unchangedSince: Date,
+        now: Date = .now
+    ) -> Bool {
+        guard let limit = limit(for: display) else { return false }
+        return now.timeIntervalSince(unchangedSince) > limit
     }
 }
