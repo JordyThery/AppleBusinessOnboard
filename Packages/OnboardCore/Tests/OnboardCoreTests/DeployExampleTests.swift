@@ -75,7 +75,7 @@ import Testing
             fileChecks: permissiveChecks
         )
         #expect(configuration.provisioning?.items.count == 6)
-        #expect(configuration.onboarding?.items.count == 7)
+        #expect(configuration.onboarding?.items.count == 6)
         // Example items are optional, so the profile is safe to deploy.
         let items = (configuration.provisioning?.items.map(\.required) ?? [])
             + (configuration.onboarding?.items.map(\.required) ?? [])

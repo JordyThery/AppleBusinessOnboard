@@ -23,16 +23,12 @@ import Foundation
     /// location. The URL comes from the daemon's configuration. Replies with a
     /// JSON `RootOperationReply`.
     func fetchWallpaper(itemID: String, sourceIndex: Int, reply: @escaping @Sendable (Data?) -> Void)
-
-    /// Removes the console user from the admin group, unless excluded by the
-    /// item. Replies with a JSON `RootOperationReply`.
-    func demoteConsoleUser(itemID: String, reply: @escaping @Sendable (Data?) -> Void)
 }
 
 /// The result of a root operation.
 public struct RootOperationReply: Codable, Sendable {
     public var ok: Bool
-    /// fetchWallpaper: the local path. demoteConsoleUser: "demoted" or "notNeeded".
+    /// fetchWallpaper: the local path.
     public var value: String?
     public var message: String?
 

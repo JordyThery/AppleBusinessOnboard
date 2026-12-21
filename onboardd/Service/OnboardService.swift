@@ -62,14 +62,6 @@ nonisolated final class OnboardService: NSObject, OnboardServiceProtocol, @unche
             reply(try? JSONEncoder().encode(result))
         }
     }
-
-    func demoteConsoleUser(itemID: String, reply: @escaping @Sendable (Data?) -> Void) {
-        let operations = rootOperations
-        Task {
-            let result = await operations.demoteConsoleUser(itemID: itemID)
-            reply(try? JSONEncoder().encode(result))
-        }
-    }
 }
 
 /// Publishes the Mach service and requires a matching code signature from

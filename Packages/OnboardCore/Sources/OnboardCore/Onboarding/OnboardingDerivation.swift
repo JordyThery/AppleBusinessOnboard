@@ -33,7 +33,6 @@ public struct OnboardingProbes: Sendable {
     public var currentWallpaperPath: @Sendable () async -> String?
     /// The current handler for a target.
     public var currentDefaultApp: @Sendable (DefaultAppTarget) async -> String?
-    public var isMemberOfAdminGroup: @Sendable (String) async -> Bool
     /// App paths in the user's Dock, in order.
     public var currentDockItems: @Sendable () async -> [String]
     /// Whether an app is installed. Defaults to true, so a missing probe
@@ -45,7 +44,6 @@ public struct OnboardingProbes: Sendable {
         fileExists: @escaping @Sendable (String) -> Bool,
         currentWallpaperPath: @escaping @Sendable () async -> String?,
         currentDefaultApp: @escaping @Sendable (DefaultAppTarget) async -> String?,
-        isMemberOfAdminGroup: @escaping @Sendable (String) async -> Bool,
         currentDockItems: @escaping @Sendable () async -> [String] = { [] },
         isAppInstalled: @escaping @Sendable (String) -> Bool = { _ in true }
     ) {
@@ -53,7 +51,6 @@ public struct OnboardingProbes: Sendable {
         self.fileExists = fileExists
         self.currentWallpaperPath = currentWallpaperPath
         self.currentDefaultApp = currentDefaultApp
-        self.isMemberOfAdminGroup = isMemberOfAdminGroup
         self.currentDockItems = currentDockItems
         self.isAppInstalled = isAppInstalled
     }
@@ -193,12 +190,6 @@ public enum OnboardingDerivation {
             case .manual:
                 return recordBased(record)
             }
-
-        case .demoteUser(let exclude):
-            let user = probes.currentUserName()
-            if exclude.contains(user) { return .completed }
-            // Group membership decides, whatever the record says.
-            return await probes.isMemberOfAdminGroup(user) ? .suggested : .completed
         }
     }
 

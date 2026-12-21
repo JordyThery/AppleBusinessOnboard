@@ -12,7 +12,7 @@ import Testing
                 ProvisioningItem(id: "a", kind: .wait(seconds: 2, message: nil)),
             ]),
             onboarding: .init(items: [
-                OnboardingItem(id: "a", kind: .demoteUser(exclude: [])), // same id, other phase: fine
+                OnboardingItem(id: "a", kind: .message), // same id, other phase: fine
             ])
         )
         let errors = ConfigValidator.validate(configuration, fileChecks: rootOwnedChecks)

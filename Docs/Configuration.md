@@ -336,14 +336,6 @@ skipped.
 | `target` | string | required | App path, `bundleid:` or URL. |
 | `completion` | string | `manual` | `manual` (the user confirms) or `validatePath`. |
 
-### `demoteUser`
-
-Removes the signed-in user from the admin group.
-
-| Key | Type | Default | Notes |
-|---|---|---|---|
-| `exclude` | [string] | `[]` | Accounts never demoted. |
-
 ## Exit codes
 
 | Code | Meaning |

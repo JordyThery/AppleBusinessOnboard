@@ -29,7 +29,6 @@ the user reverts makes the step incomplete again.
 | `dock` | It has been applied or skipped. |
 | `defaultApps` | Every target is set to one of its candidates, or the user kept the current handler. |
 | `open` | `manual`: the user opened it. `validatePath`: the path exists. |
-| `demoteUser` | The user is not in the admin group, or is excluded. |
 
 A step that is already complete without having run is recorded as skipped.
 The user's completion marker is written once the user has gone through every
@@ -58,7 +57,3 @@ declines macOS's confirmation, the step can be retried.
 
 **`open`.** Launches the target as the user. With `windowPosition: focus`, the
 launched app is shown above the backdrop.
-
-**`demoteUser`.** Run by the daemon. Excluded accounts and accounts that are
-not admins are skipped; otherwise the user is removed with
-`dseditgroup -o edit -d <user> -t user admin`. Place this step last.

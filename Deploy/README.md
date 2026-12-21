@@ -18,8 +18,8 @@ Devices → Configuration → macOS → Templates → **Custom**, assigned to a
 - A user-assigned profile is not read: the daemon reads only
   `/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`.
 
-The example profile is safe to deploy as a test: its items are optional,
-`demoteUser` is disabled and `requireADE` is off. A path-based `script` item and
+The example profile is safe to deploy as a test: its items are optional and
+`requireADE` is off. A path-based `script` item and
 the wallpaper `sha256` are commented out, because they need files that do not
 exist on a new Mac.
 

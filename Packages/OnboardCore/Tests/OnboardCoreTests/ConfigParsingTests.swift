@@ -366,6 +366,22 @@ import Testing
         #expect(error?.path == "config.provisioning.items[0].kind")
     }
 
+    /// `demoteUser` is not available in this app: Apple Business makes the
+    /// user's own account the only admin. A profile that still has the step
+    /// is rejected like any other unknown kind, not silently ignored.
+    @Test func demoteUserIsRejectedAsAnUnknownKind() {
+        var root = Self.exampleRoot()
+        root["onboarding"] = ["items": [[
+            "id": "demote", "kind": "demoteUser", "exclude": ["ladmin"],
+        ] as [String: Any]]] as [String: Any]
+
+        let (configuration, errors) = ConfigParser.parse(root)
+        #expect(configuration == nil)
+        let error = errors.first { $0.kind == .unknownKind("demoteUser") }
+        #expect(error?.path == "config.onboarding.items[0].kind")
+        #expect(error?.description.contains("unknown kind 'demoteUser'") == true)
+    }
+
     @Test func reportsForbiddenDebugOption() {
         var root = Self.exampleRoot()
         root["installomator"] = ["defaultOptions": ["NOTIFY=silent", "DEBUG=1"]] as [String: Any]

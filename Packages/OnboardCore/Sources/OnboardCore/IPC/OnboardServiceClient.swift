@@ -107,19 +107,6 @@ public actor OnboardServiceClient: ProgressProviding {
         return path
     }
 
-    public func demoteConsoleUser(itemID: String) async throws -> Bool {
-        let reply = RootOperationReply.decode(await withProxy { service, replyHandler in
-            service.demoteConsoleUser(itemID: itemID, reply: replyHandler)
-        })
-        guard let reply else {
-            throw RootOperationError(message: "the onboarding service is not reachable")
-        }
-        guard reply.ok else {
-            throw RootOperationError(message: reply.message ?? "demotion failed")
-        }
-        return reply.value == "demoted"
-    }
-
     // MARK: - Connection
 
     /// `.privileged`: the service is registered by a LaunchDaemon.

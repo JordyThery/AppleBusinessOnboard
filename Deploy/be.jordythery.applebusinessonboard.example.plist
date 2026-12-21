@@ -7,8 +7,7 @@
     from this file, as a Custom profile assigned to a device group. This file
     is for reading and for onboardd validate-config.
 
-    Safe to deploy as a test: items are optional, demoteUser is disabled and
-    requireADE is off.
+    Safe to deploy as a test: items are optional and requireADE is off.
 
     "localized" values accept a string or a dictionary of language code to
     string. "icon" values accept symbol:<name>, bundleid:<id>, name:<asset>,
@@ -559,30 +558,13 @@ exit 0
 				<string>validatePath</string>
 				<key>validatePath</key>
 				<string>/var/db/TouchID</string>
+				<!-- Default true. false leaves the step out without deleting it. -->
+				<key>enabled</key>
+				<true/>
 				<key>required</key>
 				<false/>
 			</dict>
 
-			<!-- ── demoteUser ──
-			       exclude  Accounts never demoted. Include your admin account.
-			     Disabled here so a test deployment does not demote anyone. -->
-			<dict>
-				<key>id</key>
-				<string>demote</string>
-				<key>kind</key>
-				<string>demoteUser</string>
-				<key>title</key>
-				<string>Standard account</string>
-				<key>exclude</key>
-				<array>
-					<string>ladmin</string>
-					<string>contosoadmin</string>
-				</array>
-				<key>enabled</key>
-				<false/>
-				<key>required</key>
-				<false/>
-			</dict>
 		</array>
 	</dict>
 </dict>

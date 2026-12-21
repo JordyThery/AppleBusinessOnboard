@@ -8,7 +8,6 @@ private final class FakeSystem: @unchecked Sendable {
     private let lock = NSLock()
     private var _wallpaper: String?
     private var _defaults: [DefaultAppTarget: String] = [:]
-    private var _admins: Set<String> = []
     private var _files: Set<String> = []
     var user = "jordy"
 
@@ -21,11 +20,6 @@ private final class FakeSystem: @unchecked Sendable {
         get { lock.lock(); defer { lock.unlock() }; return _defaults[target] }
         set { lock.lock(); defer { lock.unlock() }; _defaults[target] = newValue }
     }
-    func setAdmin(_ name: String, _ isAdmin: Bool) {
-        lock.lock(); defer { lock.unlock() }
-        if isAdmin { _admins.insert(name) } else { _admins.remove(name) }
-    }
-    func isAdmin(_ name: String) -> Bool { lock.lock(); defer { lock.unlock() }; return _admins.contains(name) }
     func addFile(_ path: String) { lock.lock(); defer { lock.unlock() }; _files.insert(path) }
     func fileExists(_ path: String) -> Bool { lock.lock(); defer { lock.unlock() }; return _files.contains(path) }
 
@@ -34,8 +28,7 @@ private final class FakeSystem: @unchecked Sendable {
             currentUserName: { [self] in user },
             fileExists: { [self] in fileExists($0) },
             currentWallpaperPath: { [self] in wallpaper },
-            currentDefaultApp: { [self] in self[$0] },
-            isMemberOfAdminGroup: { [self] in isAdmin($0) }
+            currentDefaultApp: { [self] in self[$0] }
         )
     }
 }
@@ -116,25 +109,6 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
                 "a step with nothing installed is auto-skipped, not stuck")
     }
 
-    @Test func demotionIsJudgedByMembershipNotByRecords() async {
-        let item = OnboardingItem(id: "demote", kind: .demoteUser(exclude: ["ladmin"]))
-        system.setAdmin("jordy", true)
-
-        // Admin membership outweighs a success record.
-        let staleSuccess = ItemRecord(outcome: .success, status: .done)
-        #expect(await OnboardingDerivation.status(of: item, record: staleSuccess, probes: system.probes) == .suggested)
-
-        system.setAdmin("jordy", false)
-        #expect(await OnboardingDerivation.status(of: item, record: nil, probes: system.probes) == .completed)
-    }
-
-    @Test func excludedUserIsNeverSuggestedForDemotion() async {
-        system.user = "ladmin"
-        system.setAdmin("ladmin", true)
-        let item = OnboardingItem(id: "demote", kind: .demoteUser(exclude: ["ladmin"]))
-        #expect(await OnboardingDerivation.status(of: item, record: nil, probes: system.probes) == .completed)
-    }
-
     @Test func wallpaperCompletesWhenTheCurrentWallpaperIsOurs() async {
         let spec = OnboardingItem.WallpaperSpec(sources: [
             .remote(URL(string: "https://example.com/a.jpg")!),
@@ -209,24 +183,24 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     }
 
     @Test func performRoutesToTheActionAndReDerives() async throws {
-        system.setAdmin("jordy", true)
+        system[.browser] = "com.apple.Safari"
         let store = try makeStore()
         let engine = OnboardingEngine(
-            items: [OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))],
+            items: [OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])))],
             store: store,
             probes: system.probes,
             actions: actions
         )
         #expect(await engine.refresh()[0].status == .suggested)
 
-        // The action removes the user from the admin group.
-        actions.stub("demote", ItemRecord(outcome: .success, status: .done))
-        system.setAdmin("jordy", false)
-        let states = await engine.perform(itemID: "demote")
+        // The action changes the default browser.
+        actions.stub("browser", ItemRecord(outcome: .success, status: .done))
+        system[.browser] = "com.google.Chrome"
+        let states = await engine.perform(itemID: "browser")
 
-        #expect(actions.performed.map(\.id) == ["demote"])
+        #expect(actions.performed.map(\.id) == ["browser"])
         #expect(states[0].status == .completed)
-        #expect(try store.loadUserState()?.items["demote"]?.outcome == .success)
+        #expect(try store.loadUserState()?.items["browser"]?.outcome == .success)
     }
 
     @Test func choicesReachTheAction() async throws {
@@ -255,11 +229,11 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
 
     @Test func markDoneOnlyBelievesTheUserForManualOpenSteps() async throws {
         let store = try makeStore()
-        system.setAdmin("jordy", true)
+        system[.browser] = "com.apple.Safari"
         let engine = OnboardingEngine(
             items: [
                 OnboardingItem(id: "portal", kind: .open(target: .bundleID("x"), completion: .manual)),
-                OnboardingItem(id: "demote", kind: .demoteUser(exclude: [])),
+                OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"]))),
             ],
             store: store,
             probes: system.probes,
@@ -270,17 +244,17 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         #expect(states.first { $0.id == "portal" }?.status == .completed)
 
         // markDone is refused for measured kinds.
-        states = await engine.markDone(itemID: "demote")
-        #expect(states.first { $0.id == "demote" }?.status == .suggested)
-        #expect(try store.loadUserState()?.items["demote"]?.outcome != .success)
+        states = await engine.markDone(itemID: "browser")
+        #expect(states.first { $0.id == "browser" }?.status == .suggested)
+        #expect(try store.loadUserState()?.items["browser"]?.outcome != .success)
     }
 
     @Test func markerWaitsForRequiredStepsAndIsWrittenOnce() async throws {
-        system.setAdmin("jordy", true)
+        system[.browser] = "com.apple.Safari"
         let store = try makeStore()
         let engine = OnboardingEngine(
             items: [
-                OnboardingItem(id: "demote", kind: .demoteUser(exclude: []), required: true),
+                OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])), required: true),
                 OnboardingItem(id: "portal", kind: .open(target: .bundleID("x"), completion: .manual), required: false),
             ],
             store: store,
@@ -289,9 +263,9 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         )
 
         _ = await engine.refresh()
-        #expect(try store.loadUserState()?.completedAt == nil, "an admin user means the required step is open")
+        #expect(try store.loadUserState()?.completedAt == nil, "Safari as the default means the required step is open")
 
-        system.setAdmin("jordy", false)
+        system[.browser] = "com.google.Chrome"
         _ = await engine.refresh()
         #expect(try store.loadUserState()?.completedAt == nil, "the user has not gone through the optional step yet")
 
@@ -308,15 +282,15 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
 
     /// A guide whose steps are all optional is not complete before its steps
     /// have run: the marker used to be written at the first evaluation, so
-    /// the Dock and demotion steps never ran.
+    /// the Dock and browser steps never ran.
     @Test func aGuideWithoutRequiredStepsIsNotCompleteBeforeItsStepsRun() async throws {
-        system.setAdmin("jordy", true)
+        system[.browser] = "com.apple.Safari"
         let store = try makeStore()
         let engine = OnboardingEngine(
             items: [
                 OnboardingItem(id: "welcome", kind: .message, required: false),
                 OnboardingItem(id: "dock", kind: .dock(.init(strategies: [.add], items: [])), required: false),
-                OnboardingItem(id: "demote", kind: .demoteUser(exclude: []), required: false),
+                OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])), required: false),
             ],
             store: store,
             probes: system.probes,
@@ -330,10 +304,10 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         #expect(try store.loadUserState()?.completedAt == nil, "only the first step has run")
 
         _ = await engine.perform(itemID: "dock")
-        #expect(try store.loadUserState()?.completedAt == nil, "demotion has not run")
+        #expect(try store.loadUserState()?.completedAt == nil, "the browser step has not run")
 
-        system.setAdmin("jordy", false)
-        _ = await engine.perform(itemID: "demote")
+        system[.browser] = "com.google.Chrome"
+        _ = await engine.perform(itemID: "browser")
         #expect(try store.loadUserState()?.completedAt != nil, "every step is done")
     }
 
@@ -359,13 +333,13 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
     /// Kept as is, not needed, failed and then skipped: all count as gone
     /// through. A required step cannot be skipped.
     @Test func onlyOptionalStepsCanBeSkipped() async throws {
-        system.setAdmin("jordy", true)
+        system[.browser] = "com.apple.Safari"
         let store = try makeStore()
         actions.stub("dock", ItemRecord(outcome: .failed, status: .failed, message: "dockutil exited 1"))
         let engine = OnboardingEngine(
             items: [
                 OnboardingItem(id: "dock", kind: .dock(.init(strategies: [.add], items: [])), required: false),
-                OnboardingItem(id: "demote", kind: .demoteUser(exclude: []), required: true),
+                OnboardingItem(id: "browser", kind: .defaultApps(.init(browsers: ["com.google.Chrome"])), required: true),
             ],
             store: store,
             probes: system.probes,
@@ -374,11 +348,11 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
 
         _ = await engine.perform(itemID: "dock")
         _ = await engine.skip(itemID: "dock")
-        _ = await engine.skip(itemID: "demote")
+        _ = await engine.skip(itemID: "browser")
         #expect(try store.loadUserState()?.skippedStepIDs == ["dock"])
         #expect(try store.loadUserState()?.completedAt == nil, "the required step is still open")
 
-        system.setAdmin("jordy", false)
+        system[.browser] = "com.google.Chrome"
         _ = await engine.refresh()
         #expect(try store.loadUserState()?.completedAt != nil)
     }
@@ -448,8 +422,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
                 currentUserName: { "jordy" },
                 fileExists: { _ in false },
                 currentWallpaperPath: { nil },
-                currentDefaultApp: { _ in nil },
-                isMemberOfAdminGroup: { _ in false }
+                currentDefaultApp: { _ in nil }
             )
         )
         #expect(status == .completed)
@@ -479,18 +452,6 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         #expect(status == .completed)
         // …while the real system is unchanged.
         #expect(system[.browser] == "com.apple.Safari")
-    }
-
-    @Test func demotionOverlayNeverReachesTheAdminGroup() async {
-        system.setAdmin("jordy", true)
-        let (world, actions) = makeDryRun()
-        let item = OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))
-
-        let record = await actions.perform(item, choice: nil)
-        #expect(record.outcome == .success)
-        let status = await OnboardingDerivation.status(of: item, record: record, probes: world.probes)
-        #expect(status == .completed)
-        #expect(system.isAdmin("jordy"), "the dry run demoted the overlay, not the user")
     }
 
     @Test func openStepTouchesOnlyTheOverlayAndLaunchesNothing() async {

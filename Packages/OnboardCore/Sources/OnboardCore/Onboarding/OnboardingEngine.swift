@@ -158,7 +158,7 @@ public actor OnboardingEngine {
     private func runningStatus(for kind: OnboardingItem.Kind) -> StatusKind {
         switch kind {
         case .wallpaper: .downloading
-        case .message, .dock, .defaultApps, .demoteUser: .running
+        case .message, .dock, .defaultApps: .running
         case .open: .awaitingUser
         }
     }

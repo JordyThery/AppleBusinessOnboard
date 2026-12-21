@@ -32,9 +32,7 @@ private final class ScriptedRunner: ProcessRunning, @unchecked Sendable {
 
 private struct FakeRoot: OnboardingRootServicing {
     var wallpaperResult: Result<String, Error> = .success("/tmp/w.jpg")
-    var demoteResult: Result<Bool, Error> = .success(true)
     func fetchWallpaper(itemID: String, sourceIndex: Int) async throws -> String { try wallpaperResult.get() }
-    func demoteConsoleUser(itemID: String) async throws -> Bool { try demoteResult.get() }
 }
 
 @Suite struct OnboardingActionRunnerTests {
@@ -194,18 +192,6 @@ private struct FakeRoot: OnboardingRootServicing {
         #expect(record.message?.contains("http") == true)
     }
 
-    @Test func demoteMapsRootRepliesToOutcomes() async {
-        let item = OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))
-        var root = FakeRoot()
-
-        root.demoteResult = .success(true)
-        var record = await OnboardingActionRunner(context: makeContext(root: root)).perform(item, choice: nil)
-        #expect(record.outcome == .success)
-
-        root.demoteResult = .success(false)
-        record = await OnboardingActionRunner(context: makeContext(root: root)).perform(item, choice: nil)
-        #expect(record.outcome == .skipped)
-    }
 }
 
 @Suite struct DockPreviewTests {
@@ -228,49 +214,11 @@ private struct FakeRoot: OnboardingRootServicing {
 }
 
 @Suite struct OnboardingRootOperationsTests {
-    private let runner = ScriptedRunner()
-
-    private func operations(items: [OnboardingItem], user: String? = "jordy") -> OnboardingRootOperations {
+    private func operations(items: [OnboardingItem]) -> OnboardingRootOperations {
         OnboardingRootOperations(
             loadConfiguration: { Configuration(onboarding: .init(title: nil, message: nil, items: items)) },
-            runner: runner,
-            consoleUserName: { user },
             download: { _ in throw URLError(.notConnectedToInternet) }
         )
-    }
-
-    /// The exclusion list is enforced by the daemon.
-    @Test func excludedConsoleUserIsNeverDemoted() async {
-        let ops = operations(items: [OnboardingItem(id: "demote", kind: .demoteUser(exclude: ["jordy"]))])
-        let reply = await ops.demoteConsoleUser(itemID: "demote")
-        #expect(reply.ok)
-        #expect(reply.value == "notNeeded")
-        #expect(runner.calls.isEmpty, "dseditgroup must not even be consulted")
-    }
-
-    /// Membership uses a prefix match: "no reyes is NOT a member" contains "yes".
-    @Test func usernameContainingYesIsNotMistakenForMembership() async {
-        runner.stub("dseditgroup", output: "no reyes is NOT a member of admin")
-        let ops = operations(items: [OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))], user: "reyes")
-        let reply = await ops.demoteConsoleUser(itemID: "demote")
-        #expect(reply.value == "notNeeded")
-        #expect(runner.calls.count == 1, "no edit call may follow a negative answer")
-    }
-
-    @Test func nonAdminIsNotNeededAndUnknownItemIsRefused() async {
-        runner.stub("dseditgroup", output: "no jordy is NOT a member of admin")
-        let ops = operations(items: [OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))])
-        #expect(await ops.demoteConsoleUser(itemID: "demote").value == "notNeeded")
-        #expect(await ops.demoteConsoleUser(itemID: "other").ok == false)
-    }
-
-    @Test func adminIsDemotedViaDseditgroup() async {
-        runner.stub("dseditgroup", output: "yes jordy is a member of admin")
-        let ops = operations(items: [OnboardingItem(id: "demote", kind: .demoteUser(exclude: []))])
-        let reply = await ops.demoteConsoleUser(itemID: "demote")
-        #expect(reply.ok)
-        #expect(reply.value == "demoted")
-        #expect(runner.calls.last?.arguments == ["-o", "edit", "-d", "jordy", "-t", "user", "admin"])
     }
 
     @Test func wallpaperDownloadFailureComesBackAsTheErrorText() async {

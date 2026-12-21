@@ -9,7 +9,6 @@ public final class DryRunOnboardingWorld: @unchecked Sendable {
     // Values changed by the dry run; nil means use the real value.
     private var wallpaper: String?
     private var defaults: [String: String] = [:]
-    private var demotedUsers: Set<String> = []
     private var touchedFiles: Set<String> = []
 
     public init(base: OnboardingProbes) {
@@ -31,10 +30,6 @@ public final class DryRunOnboardingWorld: @unchecked Sendable {
                 if let overlaid = lock.withLock({ defaults[target.key] }) { return overlaid }
                 return await base.currentDefaultApp(target)
             },
-            isMemberOfAdminGroup: { [self] name in
-                if lock.withLock({ demotedUsers.contains(name) }) { return false }
-                return await base.isMemberOfAdminGroup(name)
-            },
             currentDockItems: base.currentDockItems,
             isAppInstalled: base.isAppInstalled
         )
@@ -42,7 +37,6 @@ public final class DryRunOnboardingWorld: @unchecked Sendable {
 
     fileprivate func setWallpaper(_ path: String) { lock.withLock { wallpaper = path } }
     fileprivate func setDefault(_ key: String, to bundleID: String) { lock.withLock { defaults[key] = bundleID } }
-    fileprivate func demote(_ name: String) { lock.withLock { _ = demotedUsers.insert(name) } }
     fileprivate func touch(_ path: String) { lock.withLock { _ = touchedFiles.insert(path) } }
 }
 
@@ -152,17 +146,6 @@ public struct DryRunOnboardingActions: OnboardingActing {
                 world.touch(path)
             }
             return ItemRecord(outcome: .success, status: .awaitingUser, message: "dry run — not opened")
-
-        case .demoteUser(let exclude):
-            let user = probes.currentUserName()
-            if exclude.contains(user) {
-                return ItemRecord(outcome: .skipped, status: .notNeeded)
-            }
-            guard await probes.isMemberOfAdminGroup(user) else {
-                return ItemRecord(outcome: .skipped, status: .notNeeded)
-            }
-            world.demote(user)
-            return ItemRecord(outcome: .success, status: .done, message: "dry run — simulated")
         }
     }
 }

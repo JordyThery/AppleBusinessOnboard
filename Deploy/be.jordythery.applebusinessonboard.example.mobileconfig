@@ -181,6 +181,8 @@
 						<string>Open System Settings</string>
 						<key>completion</key>
 						<string>validatePath</string>
+						<key>enabled</key>
+						<true/>
 						<key>id</key>
 						<string>enable-touchid</string>
 						<key>kind</key>
@@ -193,23 +195,6 @@
 						<string>Set up Touch ID</string>
 						<key>validatePath</key>
 						<string>/var/db/TouchID</string>
-					</dict>
-					<dict>
-						<key>enabled</key>
-						<false/>
-						<key>exclude</key>
-						<array>
-							<string>ladmin</string>
-							<string>contosoadmin</string>
-						</array>
-						<key>id</key>
-						<string>demote</string>
-						<key>kind</key>
-						<string>demoteUser</string>
-						<key>required</key>
-						<false/>
-						<key>title</key>
-						<string>Standard account</string>
 					</dict>
 				</array>
 				<key>launchOnCompletion</key>
@@ -380,20 +365,20 @@ exit 0
 				<true/>
 				<key>title</key>
 				<dict>
+					<key>de</key>
+					<string>Dein Mac wird eingerichtet</string>
 					<key>en</key>
 					<string>Setting up your Mac</string>
+					<key>es</key>
+					<string>Configurando tu Mac</string>
 					<key>fr</key>
 					<string>Configuration de votre Mac</string>
+					<key>it</key>
+					<string>Configurazione del Mac in corso</string>
 					<key>nl</key>
 					<string>Je Mac wordt ingesteld</string>
 					<key>sv</key>
 					<string>Din Mac ställs in</string>
-					<key>de</key>
-					<string>Dein Mac wird eingerichtet</string>
-					<key>es</key>
-					<string>Configurando tu Mac</string>
-					<key>it</key>
-					<string>Configurazione del Mac in corso</string>
 				</dict>
 			</dict>
 			<key>requireADE</key>

@@ -1,12 +1,11 @@
 import Foundation
 
 /// An in-memory Mac for `--demo onboarding`. Starts as a new login would find
-/// it: default wallpaper, Safari as default, the user an admin.
+/// it: default wallpaper and Safari as default.
 public final class DemoOnboardingWorld: @unchecked Sendable {
     private let lock = NSLock()
     private var wallpaper: String? = "/System/Library/CoreServices/DefaultDesktop.heic"
     private var defaults: [String: String] = ["http": "com.apple.Safari"]
-    private var admins: Set<String> = ["demo"]
     private var files: Set<String> = []
 
     public init() {}
@@ -28,7 +27,6 @@ public final class DemoOnboardingWorld: @unchecked Sendable {
             fileExists: { [self] path in lock.withLock { files.contains(path) } },
             currentWallpaperPath: { [self] in lock.withLock { wallpaper } },
             currentDefaultApp: { [self] target in lock.withLock { defaults[target.key] } },
-            isMemberOfAdminGroup: { [self] name in lock.withLock { admins.contains(name) } },
             currentDockItems: { [self] in lock.withLock { dock } },
             isAppInstalled: { _ in true }
         )
@@ -36,7 +34,6 @@ public final class DemoOnboardingWorld: @unchecked Sendable {
 
     fileprivate func setWallpaper(_ path: String) { lock.withLock { wallpaper = path } }
     fileprivate func setDefault(_ key: String, to bundleID: String) { lock.withLock { defaults[key] = bundleID } }
-    fileprivate func demote(_ name: String) { lock.withLock { _ = admins.remove(name) } }
     fileprivate func touch(_ path: String) { lock.withLock { _ = files.insert(path) } }
 }
 
@@ -100,10 +97,6 @@ public struct DemoOnboardingActions: OnboardingActing {
                 world.touch(path)
             }
             return ItemRecord(outcome: .success, status: .awaitingUser)
-
-        case .demoteUser:
-            world.demote("demo")
-            return ItemRecord(outcome: .success, status: .done)
         }
     }
 }
@@ -178,14 +171,6 @@ public enum DemoOnboarding {
                 subtitle: LocalizedText(localized: ["en": "Register this Mac so it can receive company resources.", "nl": "Registreer deze Mac zodat hij bedrijfsresources kan ontvangen.", "fr": "Enregistrez ce Mac pour qu’il reçoive les ressources de l’entreprise.", "sv": "Registrera din Mac så att den kan ta emot företagets resurser.", "de": "Registriere diesen Mac, damit er Unternehmensressourcen erhalten kann.", "es": "Registra este Mac para que pueda recibir los recursos de la empresa.", "it": "Registra questo Mac per ricevere le risorse aziendali."]),
                 icon: .symbol("person.badge.shield.checkmark"),
                 buttonTitle: LocalizedText(localized: ["en": "Open Company Portal", "nl": "Bedrijfsportal openen", "fr": "Ouvrir le Portail d’entreprise", "sv": "Öppna Företagsportal", "de": "Unternehmensportal öffnen", "es": "Abrir Portal de empresa", "it": "Apri Portale aziendale"]),
-                required: false
-            ),
-            OnboardingItem(
-                id: "demote",
-                kind: .demoteUser(exclude: []),
-                title: LocalizedText(localized: ["en": "Standard account", "nl": "Standaardaccount", "fr": "Compte standard", "sv": "Standardkonto", "de": "Standardbenutzer", "es": "Cuenta estándar", "it": "Account standard"]),
-                subtitle: LocalizedText(localized: ["en": "Your account is switched to a standard user. Use Privileges when you need admin rights.", "nl": "Je account wordt omgezet naar een standaardgebruiker. Gebruik Privileges als je beheerdersrechten nodig hebt.", "fr": "Votre compte passe en utilisateur standard. Utilisez Privileges lorsque vous avez besoin de droits d’administration.", "sv": "Ditt konto ändras till en standardanvändare. Använd Privileges när du behöver administratörsbehörighet.", "de": "Dein Account wird zu einem Standardbenutzer geändert. Verwende Privileges, wenn du Administratorrechte brauchst.", "es": "Tu cuenta pasa a ser de usuario estándar. Usa Privileges cuando necesites permisos de administrador.", "it": "Il tuo account diventa un utente standard. Usa Privileges quando ti servono i privilegi di amministratore."]),
-                icon: .symbol("person.crop.circle.badge.checkmark"),
                 required: false
             ),
         ]

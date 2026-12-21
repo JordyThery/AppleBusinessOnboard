@@ -1,21 +1,17 @@
 import CryptoKit
 import Foundation
 
-/// The daemon's implementation of the onboarding root operations. The item,
-/// URL and user are resolved from the daemon's own configuration and console
-/// user. Errors are returned in the reply, not thrown, so they cross XPC.
+/// The daemon's implementation of the onboarding root operations. The item and
+/// URL are resolved from the daemon's own configuration. Errors are returned in
+/// the reply, not thrown, so they cross XPC.
 public struct OnboardingRootOperations: Sendable {
     public var loadConfiguration: @Sendable () throws -> Configuration
-    public var runner: any ProcessRunning
-    public var consoleUserName: @Sendable () -> String?
     /// Downloads to a temporary file and returns its URL.
     public var download: @Sendable (URL) async throws -> URL
     public var fileManager: FileManager { .default }
 
     public init(
         loadConfiguration: @escaping @Sendable () throws -> Configuration,
-        runner: any ProcessRunning = LiveProcessRunner(),
-        consoleUserName: @escaping @Sendable () -> String? = { ConsoleUser.current()?.name },
         download: @escaping @Sendable (URL) async throws -> URL = { url in
             let (file, response) = try await URLSession.shared.download(from: url)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
@@ -25,8 +21,6 @@ public struct OnboardingRootOperations: Sendable {
         }
     ) {
         self.loadConfiguration = loadConfiguration
-        self.runner = runner
-        self.consoleUserName = consoleUserName
         self.download = download
     }
 
@@ -76,54 +70,12 @@ public struct OnboardingRootOperations: Sendable {
         }
     }
 
-    // MARK: - Demotion
-
-    public func demoteConsoleUser(itemID: String) async -> RootOperationReply {
-        guard let item = onboardingItem(itemID),
-              case .demoteUser(let exclude) = item.kind
-        else {
-            return RootOperationReply(ok: false, message: "no such demoteUser item in the configuration")
-        }
-        guard let user = consoleUserName() else {
-            return RootOperationReply(ok: false, message: "no console user")
-        }
-        // Enforced here, not in the UI.
-        guard !exclude.contains(user) else {
-            return RootOperationReply(ok: true, value: "notNeeded", message: "\(user) is excluded")
-        }
-
-        do {
-            // Prefix match: "no reyes is NOT a member" contains "yes".
-            let membership = try await dseditgroup(["-o", "checkmember", "-m", user, "admin"])
-            guard membership.standardOutput.hasPrefix("yes") else {
-                return RootOperationReply(ok: true, value: "notNeeded")
-            }
-            let edit = try await dseditgroup(["-o", "edit", "-d", user, "-t", "user", "admin"])
-            guard edit.exitCode == 0 else {
-                return RootOperationReply(ok: false, message: "dseditgroup exited \(edit.exitCode)")
-            }
-            OnboardLog.daemon.notice("demoted \(user, privacy: .public) from the admin group")
-            return RootOperationReply(ok: true, value: "demoted")
-        } catch {
-            return RootOperationReply(ok: false, message: error.localizedDescription)
-        }
-    }
-
     // MARK: - Shared
 
     private func onboardingItem(_ id: String) -> OnboardingItem? {
         (try? loadConfiguration())?.onboarding?.items.first { $0.id == id }
     }
 
-    private func dseditgroup(_ arguments: [String]) async throws -> ProcessResult {
-        try await runner.run(
-            executable: "/usr/sbin/dseditgroup",
-            arguments: arguments,
-            environment: nil,
-            timeout: .seconds(30),
-            lineHandler: nil
-        )
-    }
 }
 
 /// The XPC client implements the root operations protocol directly.

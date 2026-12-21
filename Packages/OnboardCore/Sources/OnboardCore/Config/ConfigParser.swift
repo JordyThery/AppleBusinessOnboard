@@ -394,8 +394,6 @@ public enum ConfigParser {
             } else {
                 kind = nil
             }
-        case "demoteUser":
-            kind = .demoteUser(exclude: decoder.stringArray("exclude") ?? [])
         default:
             decoder.errors.add(ConfigError(path: "\(decoder.path).kind", kind: .unknownKind(kindString)))
             kind = nil

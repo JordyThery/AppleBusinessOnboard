@@ -16,7 +16,6 @@ public struct OnboardingItem: Equatable, Sendable {
         case dock(DockSpec)
         case defaultApps(DefaultAppsSpec)
         case open(target: OpenTarget, completion: OpenCompletion)
-        case demoteUser(exclude: [String])
     }
 
     public enum Source: Equatable, Sendable {
@@ -153,7 +152,7 @@ public struct OnboardingItem: Equatable, Sendable {
             return .interactive
         case .message:
             return .automatic
-        case .wallpaper, .dock, .demoteUser:
+        case .wallpaper, .dock:
             return requested ?? .automatic
         }
     }

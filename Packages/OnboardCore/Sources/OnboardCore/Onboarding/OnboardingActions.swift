@@ -1,14 +1,11 @@
 import Foundation
 
-/// The two onboarding operations that need root, performed by the daemon:
-/// storing a downloaded wallpaper and removing admin membership. Callers pass
-/// only an item id and index; the daemon resolves the URL and user itself.
+/// The onboarding operation that needs root, performed by the daemon: storing
+/// a downloaded wallpaper. Callers pass only an item id and index; the daemon
+/// resolves the URL itself.
 public protocol OnboardingRootServicing: Sendable {
     /// Makes the item's source available locally; returns its path.
     func fetchWallpaper(itemID: String, sourceIndex: Int) async throws -> String
-    /// Removes the console user from the admin group unless excluded.
-    /// Returns false when no change was needed.
-    func demoteConsoleUser(itemID: String) async throws -> Bool
 }
 
 /// Dependencies for onboarding actions; injectable for tests.
@@ -80,8 +77,6 @@ public struct OnboardingActionRunner: OnboardingActing {
             return opened
                 ? ItemRecord(outcome: .success, status: .awaitingUser)
                 : ItemRecord(outcome: .failed, status: .failed, message: "could not open the target")
-        case .demoteUser:
-            return await demote(item: item)
         }
     }
 
@@ -283,16 +278,4 @@ public struct OnboardingActionRunner: OnboardingActing {
         return ItemRecord(outcome: .success, status: .done)
     }
 
-    // MARK: - demoteUser
-
-    private func demote(item: OnboardingItem) async -> ItemRecord {
-        do {
-            let demoted = try await context.rootService.demoteConsoleUser(itemID: item.id)
-            return demoted
-                ? ItemRecord(outcome: .success, status: .done)
-                : ItemRecord(outcome: .skipped, status: .notNeeded)
-        } catch {
-            return ItemRecord(outcome: .failed, status: .failed, message: error.localizedDescription)
-        }
-    }
 }

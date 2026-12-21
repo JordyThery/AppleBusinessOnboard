@@ -100,18 +100,6 @@ public enum LiveOnboarding {
             currentDefaultApp: { target in
                 currentHandler(for: target)
             },
-            isMemberOfAdminGroup: { name in
-                // Same check as the daemon's demotion.
-                let result = try? await runner.run(
-                    executable: "/usr/sbin/dseditgroup",
-                    arguments: ["-o", "checkmember", "-m", name, "admin"],
-                    environment: nil,
-                    timeout: .seconds(10),
-                    lineHandler: nil
-                )
-                // Prefix match: "no reyes is NOT a member" contains "yes".
-                return result?.standardOutput.hasPrefix("yes") ?? false
-            },
             currentDockItems: {
                 currentDockApps()
             },

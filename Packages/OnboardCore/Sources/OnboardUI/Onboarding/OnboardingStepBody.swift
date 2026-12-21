@@ -35,8 +35,6 @@ struct OnboardingStepBody: View {
             DefaultAppsChoice(spec: spec, step: step, model: model)
         case .open(let target, let completion):
             OpenStep(step: step, target: target, completion: completion, model: model)
-        case .demoteUser:
-            DemoteStep(step: step, model: model)
         }
     }
 }
@@ -443,23 +441,5 @@ private struct OpenStep: View {
             buttonLabel(for: step, fallback: OnboardingStrings.openButtonFallback)
         }
         .buttonStyle(.borderedProminent)
-    }
-}
-
-// MARK: - demoteUser
-
-/// Runs automatically when active; the card shows the result.
-private struct DemoteStep: View {
-    let step: StepState
-    let model: OnboardingViewModel
-
-    var body: some View {
-        Color.clear
-            .frame(width: 0, height: 0)
-            .task(id: step.id) {
-                if step.status == .suggested, step.item.mode == .automatic, step.record?.outcome != .failed {
-                    await model.perform()
-                }
-            }
     }
 }
