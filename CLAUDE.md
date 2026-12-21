@@ -28,7 +28,7 @@ A fork of Intune Onboard for Macs managed by the built-in device management in A
 
 - App text: American English, curly apostrophes (’).
 - Always "Apple Business", never "Apple Business Manager" or "ABM".
-- No mention of Intune or Microsoft anywhere, except the origin credit in the README.
+- No mention of Intune or Microsoft in the app, its examples or its documentation, except the origin credit in the README. The changelog and release notes may name Intune Onboard where a change was ported from it.
 - CHANGELOG entries and GitHub release notes are written for administrators: concise, saying what changed for them. Never mention tests, reviews, AI tools or how a problem was found.
 
 ## Testing
