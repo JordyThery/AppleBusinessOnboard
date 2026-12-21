@@ -81,7 +81,7 @@ import Testing
     @Test func aUsersStoreIsFoundByHomeDirectory() throws {
         let store = try #require(StateStore.forUser(named: NSUserName()))
         #expect(store.rootDirectory.path.hasPrefix(NSHomeDirectory()))
-        #expect(store.rootDirectory.lastPathComponent == "IntuneOnboard")
+        #expect(store.rootDirectory.lastPathComponent == "AppleBusinessOnboard")
         #expect(StateStore.forUser(named: "no-such-account-exists") == nil)
     }
 

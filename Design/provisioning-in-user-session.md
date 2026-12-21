@@ -31,7 +31,7 @@ currently have to follow the run with `status --json` and the logs.
   - the run is in progress and no onboarding steps remain.
 
   Otherwise it shows onboarding.
-- **`reset --device`** deletes `/Library/Application Support/IntuneOnboard/`,
+- **`reset --device`** deletes `/Library/Application Support/AppleBusinessOnboard/`,
   including `device.json` and `progress.json`.
 - **The daemon exits** once the run settles. An XPC connection starts it again
   (MachServices), and it then runs again unless the device marker is present.

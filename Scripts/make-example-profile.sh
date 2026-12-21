@@ -5,15 +5,15 @@
 set -euo pipefail
 
 REPO_ROOT="${0:A:h:h}"
-PLIST="$REPO_ROOT/Deploy/be.jordythery.intuneonboard.example.plist"
-PROFILE="$REPO_ROOT/Deploy/be.jordythery.intuneonboard.example.mobileconfig"
+PLIST="$REPO_ROOT/Deploy/be.jordythery.applebusinessonboard.example.plist"
+PROFILE="$REPO_ROOT/Deploy/be.jordythery.applebusinessonboard.example.mobileconfig"
 
 /usr/bin/env python3 - "$PLIST" "$PROFILE" <<'PYTHON'
 import plistlib
 import sys
 
 source, destination = sys.argv[1], sys.argv[2]
-domain = "be.jordythery.intuneonboard"
+domain = "be.jordythery.applebusinessonboard"
 
 # Fixed UUIDs: a new UUID makes MDM treat the profile as a different one.
 payload_uuid = "B7E4D9C1-3F62-4A8E-9D05-7C1E4B2A6F31"
@@ -27,7 +27,7 @@ payload.update({
     "PayloadType": domain,
     "PayloadIdentifier": f"{domain}.settings",
     "PayloadUUID": payload_uuid,
-    "PayloadDisplayName": "Intune Onboard settings (example)",
+    "PayloadDisplayName": "Apple Business Onboard settings (example)",
     "PayloadVersion": 1,
 })
 
@@ -36,11 +36,11 @@ profile = {
     "PayloadType": "Configuration",
     "PayloadIdentifier": f"{domain}.example",
     "PayloadUUID": profile_uuid,
-    "PayloadDisplayName": "Intune Onboard (example — every key)",
+    "PayloadDisplayName": "Apple Business Onboard (example — every key)",
     "PayloadOrganization": "Contoso",
     "PayloadDescription": (
-        "Every available Intune Onboard setting. The annotated version, with a "
-        "comment on each key, is be.jordythery.intuneonboard.example.plist."
+        "Every available Apple Business Onboard setting. The annotated version, with a "
+        "comment on each key, is be.jordythery.applebusinessonboard.example.plist."
     ),
     "PayloadScope": "System",
     "PayloadVersion": 1,

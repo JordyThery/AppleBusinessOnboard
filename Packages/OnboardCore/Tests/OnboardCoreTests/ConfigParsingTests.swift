@@ -120,7 +120,7 @@ import Testing
     /// Root-level `Payload*` keys are exempt; nested ones are not.
     @Test func payloadMetadataAtTheRootIsTolerated() throws {
         var root = Self.exampleRoot()
-        root["PayloadType"] = "be.jordythery.intuneonboard"
+        root["PayloadType"] = "be.jordythery.applebusinessonboard"
         root["PayloadUUID"] = "B7E4D9C1-3F62-4A8E-9D05-7C1E4B2A6F31"
         let (configuration, errors) = ConfigParser.parse(root)
         #expect(errors.isEmpty, "\(errors)")

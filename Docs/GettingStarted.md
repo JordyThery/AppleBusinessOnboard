@@ -5,13 +5,13 @@ Mac. Only the last step changes anything.
 
 ## 1. Run the demo
 
-Download `IntuneOnboard-<version>.pkg` from the
-[latest release](https://github.com/JordyThery/IntuneOnboard/releases/latest),
+Download `AppleBusinessOnboard-<version>.pkg` from the
+[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
 install it, then:
 
 ```sh
-open -a "Intune Onboard.app" --args --demo provisioning
-open -a "Intune Onboard.app" --args --demo onboarding
+open -a "Apple Business Onboard.app" --args --demo provisioning
+open -a "Apple Business Onboard.app" --args --demo onboarding
 ```
 
 The provisioning demo includes a failing item. Press **⌘L** for the log
@@ -109,7 +109,7 @@ reported rather than ignored.
 sudo cp my-settings.plist /tmp/check.plist
 sudo chown root:wheel /tmp/check.plist
 sudo chmod 644 /tmp/check.plist
-sudo "/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd" \
+sudo "/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd" \
     validate-config --path /tmp/check.plist
 ```
 
@@ -138,7 +138,7 @@ Save as `wrap.py` and run
 ```python
 import os, plistlib, sys, uuid
 settings = plistlib.load(open(sys.argv[1], "rb"))
-domain = "be.jordythery.intuneonboard"
+domain = "be.jordythery.applebusinessonboard"
 # Fixed UUIDs, made once from the settings file's name: re-wrapping after an
 # edit gives the same UUIDs, so Intune updates the profile instead of treating
 # it as a new one. Rename the settings file to get a new profile.
@@ -148,12 +148,12 @@ payload = dict(settings, PayloadType=domain,
                PayloadIdentifier=f"{domain}.settings",
                PayloadUUID=str(uuid.uuid5(seed, "payload")).upper(),
                PayloadVersion=1,
-               PayloadDisplayName="Intune Onboard settings")
+               PayloadDisplayName="Apple Business Onboard settings")
 plistlib.dump({"PayloadContent": [payload], "PayloadType": "Configuration",
                "PayloadIdentifier": f"{domain}.profile",
                "PayloadUUID": str(uuid.uuid5(seed, "profile")).upper(),
                "PayloadScope": "System", "PayloadVersion": 1,
-               "PayloadDisplayName": "Intune Onboard"},
+               "PayloadDisplayName": "Apple Business Onboard"},
               open(sys.argv[2], "wb"))
 ```
 
@@ -217,9 +217,9 @@ See [`Operations.md`](Operations.md) for the full deployment reference.
 `onboardd` isn't on the `PATH`; set it once:
 
 ```sh
-ONBOARDD="/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
 sudo "$ONBOARDD" status
-sudo cat /var/log/IntuneOnboard/onboard.log
+sudo cat /var/log/AppleBusinessOnboard/onboard.log
 ```
 
 ## Starting over

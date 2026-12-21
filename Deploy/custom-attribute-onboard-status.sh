@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Intune custom attribute: Intune Onboard status for this Mac.
+# Intune custom attribute: Apple Business Onboard status for this Mac.
 #
 # Devices → Scripts and remediations → macOS custom attributes.
 #   Attribute type: String
@@ -13,7 +13,7 @@
 
 set -u
 
-ONBOARDD="/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
 
 if [[ ! -x "$ONBOARDD" ]]; then
     echo "not installed"

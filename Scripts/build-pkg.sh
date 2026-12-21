@@ -5,7 +5,8 @@
 #   DEVELOPER_ID_APP         "Developer ID Application: Name (TEAM)"
 #   DEVELOPER_ID_INSTALLER   "Developer ID Installer: Name (TEAM)"
 #   NOTARY_PROFILE           notarytool keychain profile
-#   VERSION                  optional; defaults to the latest git tag
+#   VERSION                  optional; defaults to the latest git tag, or the
+#                            project's MARKETING_VERSION when there is none
 #
 # Without DEVELOPER_ID_* the package is unsigned. Deletes build/ and dist/.
 
@@ -14,11 +15,12 @@ set -euo pipefail
 REPO_ROOT="${0:A:h:h}"
 BUILD_DIR="$REPO_ROOT/build"
 DIST_DIR="$REPO_ROOT/dist"
-ARCHIVE_PATH="$BUILD_DIR/IntuneOnboard.xcarchive"
+ARCHIVE_PATH="$BUILD_DIR/AppleBusinessOnboard.xcarchive"
 EXPORT_DIR="$BUILD_DIR/export"
 PKG_ROOT="$BUILD_DIR/pkgroot"
-IDENTIFIER="be.jordythery.intuneonboard"
-VERSION="${VERSION:-$(cd "$REPO_ROOT" && git describe --tags --always 2>/dev/null || echo 0.1.0)}"
+IDENTIFIER="be.jordythery.applebusinessonboard"
+VERSION="${VERSION:-$(cd "$REPO_ROOT" && git describe --tags 2>/dev/null \
+    || sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' "$REPO_ROOT/AppleBusinessOnboard.xcodeproj/project.pbxproj" | head -1)}"
 # Tags are vX.Y.Z; package versions must be numeric.
 VERSION="${VERSION#v}"
 
@@ -28,16 +30,16 @@ mkdir -p "$BUILD_DIR" "$DIST_DIR"
 echo "==> Verifying vendored Installomator"
 "$REPO_ROOT/Scripts/verify-installomator.sh"
 
-echo "==> Archiving (scheme IntuneOnboard)"
+echo "==> Archiving (scheme AppleBusinessOnboard)"
 xcodebuild archive \
-    -project "$REPO_ROOT/IntuneOnboard.xcodeproj" \
-    -scheme IntuneOnboard \
+    -project "$REPO_ROOT/AppleBusinessOnboard.xcodeproj" \
+    -scheme AppleBusinessOnboard \
     -destination "generic/platform=macOS" \
     -archivePath "$ARCHIVE_PATH" \
     ${TEAM_ID:+DEVELOPMENT_TEAM="$TEAM_ID"} \
     | tail -5
 
-APP_IN_ARCHIVE="$ARCHIVE_PATH/Products/Applications/Intune Onboard.app"
+APP_IN_ARCHIVE="$ARCHIVE_PATH/Products/Applications/Apple Business Onboard.app"
 
 # Apache-2.0 requires distributing the licenses. Installomator's is copied
 # with its folder; the helpers' go to Contents/Resources/Licenses (not
@@ -75,7 +77,7 @@ if [[ -n "${DEVELOPER_ID_APP:-}" ]]; then
         -exportOptionsPlist "$EXPORT_PLIST" \
         -exportPath "$EXPORT_DIR" \
         | tail -5
-    APP_PATH="$EXPORT_DIR/Intune Onboard.app"
+    APP_PATH="$EXPORT_DIR/Apple Business Onboard.app"
 
     copy_vendor_licenses "$APP_PATH"
 
@@ -123,12 +125,12 @@ fi
 
 echo "==> Building payload"
 mkdir -p "$PKG_ROOT/Applications/Utilities" "$PKG_ROOT/Library/LaunchDaemons" "$PKG_ROOT/Library/LaunchAgents"
-ditto "$APP_PATH" "$PKG_ROOT/Applications/Utilities/Intune Onboard.app"
+ditto "$APP_PATH" "$PKG_ROOT/Applications/Utilities/Apple Business Onboard.app"
 install -m 0644 "$REPO_ROOT/LaunchServices/$IDENTIFIER.daemon.plist" "$PKG_ROOT/Library/LaunchDaemons/"
 install -m 0644 "$REPO_ROOT/LaunchServices/$IDENTIFIER.agent.plist" "$PKG_ROOT/Library/LaunchAgents/"
 
 echo "==> pkgbuild"
-COMPONENT_PKG="$BUILD_DIR/IntuneOnboard-component.pkg"
+COMPONENT_PKG="$BUILD_DIR/AppleBusinessOnboard-component.pkg"
 pkgbuild \
     --root "$PKG_ROOT" \
     --identifier "$IDENTIFIER" \
@@ -137,7 +139,7 @@ pkgbuild \
     "$COMPONENT_PKG"
 
 echo "==> productbuild"
-FINAL_PKG="$DIST_DIR/IntuneOnboard-$VERSION.pkg"
+FINAL_PKG="$DIST_DIR/AppleBusinessOnboard-$VERSION.pkg"
 if [[ -n "${DEVELOPER_ID_INSTALLER:-}" ]]; then
     productbuild --package "$COMPONENT_PKG" --sign "$DEVELOPER_ID_INSTALLER" "$FINAL_PKG"
 else

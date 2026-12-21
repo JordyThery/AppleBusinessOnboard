@@ -50,7 +50,7 @@
 ### Added
 
 - German (`de`), Spanish (`es`) and Italian (`it`) for the app's own text,
-  the demo scenarios and the example profiles. Intune Onboard now follows the
+  the demo scenarios and the example profiles. Apple Business Onboard now follows the
   Mac's language in English, Dutch, French, German, Swedish, Spanish and
   Italian.
 

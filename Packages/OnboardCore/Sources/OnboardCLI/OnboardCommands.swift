@@ -13,7 +13,7 @@ public enum OnboardCommands {
     struct Root: ParsableCommand {
         static let configuration = CommandConfiguration(
             commandName: "onboardd",
-            abstract: "Intune Onboard daemon and management CLI.",
+            abstract: "Apple Business Onboard daemon and management CLI.",
             subcommands: [ValidateConfig.self, Status.self, Reset.self],
             defaultSubcommand: nil
         )
@@ -221,7 +221,7 @@ struct Reset: ParsableCommand {
         "user state for \(user) reset by onboardd reset --user"
     }
 
-    static let defaultLogURL = URL(filePath: "/var/log/IntuneOnboard/onboard.log")
+    static let defaultLogURL = URL(filePath: "/var/log/AppleBusinessOnboard/onboard.log")
 
     /// Records a reset in `onboard.log` (the sink adds the time) and the
     /// unified log, so a run that starts afterwards has a visible cause.

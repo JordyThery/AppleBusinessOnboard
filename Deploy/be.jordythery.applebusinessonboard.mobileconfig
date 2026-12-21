@@ -6,11 +6,11 @@
 	<array>
 		<dict>
 			<key>PayloadDisplayName</key>
-			<string>Intune Onboard settings</string>
+			<string>Apple Business Onboard settings</string>
 			<key>PayloadIdentifier</key>
-			<string>be.jordythery.intuneonboard.settings</string>
+			<string>be.jordythery.applebusinessonboard.settings</string>
 			<key>PayloadType</key>
-			<string>be.jordythery.intuneonboard</string>
+			<string>be.jordythery.applebusinessonboard</string>
 			<key>PayloadUUID</key>
 			<string>8C0F42A6-6B0D-4E6B-9A3C-1B62D2D3A101</string>
 			<key>PayloadVersion</key>
@@ -186,9 +186,9 @@
 		</dict>
 	</array>
 	<key>PayloadDisplayName</key>
-	<string>Intune Onboard</string>
+	<string>Apple Business Onboard</string>
 	<key>PayloadIdentifier</key>
-	<string>be.jordythery.intuneonboard.profile</string>
+	<string>be.jordythery.applebusinessonboard.profile</string>
 	<key>PayloadOrganization</key>
 	<string>Contoso</string>
 	<key>PayloadScope</key>

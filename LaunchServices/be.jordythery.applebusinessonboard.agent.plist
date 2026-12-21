@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>be.jordythery.intuneonboard.agent</string>
+	<string>be.jordythery.applebusinessonboard.agent</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Applications/Utilities/Intune Onboard.app/Contents/MacOS/Intune Onboard</string>
+		<string>/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/Apple Business Onboard</string>
 		<string>--mode</string>
 		<string>user</string>
 		<string>--launched-by</string>
@@ -14,7 +14,7 @@
 	</array>
 	<key>AssociatedBundleIdentifiers</key>
 	<array>
-		<string>be.jordythery.intuneonboard</string>
+		<string>be.jordythery.applebusinessonboard</string>
 	</array>
 	<key>LimitLoadToSessionType</key>
 	<string>Aqua</string>

@@ -2,8 +2,8 @@
 # preinstall — stop the daemon and every user's agent before upgrading.
 set -u
 
-DAEMON_LABEL="be.jordythery.intuneonboard.daemon"
-AGENT_LABEL="be.jordythery.intuneonboard.agent"
+DAEMON_LABEL="be.jordythery.applebusinessonboard.daemon"
+AGENT_LABEL="be.jordythery.applebusinessonboard.agent"
 
 /bin/launchctl bootout "system/$DAEMON_LABEL" 2>/dev/null || true
 

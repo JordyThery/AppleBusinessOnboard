@@ -5,7 +5,7 @@ import OnboardUI
 import os
 
 @main
-struct IntuneOnboardApp: App {
+struct AppleBusinessOnboardApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     private let arguments = LaunchArguments.current
@@ -23,7 +23,7 @@ struct IntuneOnboardApp: App {
     var body: some Scene {
         // The id is versioned so that previously persisted window state is
         // not restored.
-        Window("Intune Onboard", id: "main-2") {
+        Window("Apple Business Onboard", id: "main-2") {
             RootView(arguments: arguments)
                 // Small minimum, so the kiosk window can match Setup
                 // Assistant's panel at any size.

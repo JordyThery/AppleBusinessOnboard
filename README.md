@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="Docs/icon.png" width="128" alt="Intune Onboard app icon">
+  <img src="Docs/icon.png" width="128" alt="Apple Business Onboard app icon">
 </p>
 
-# Intune Onboard
+# Apple Business Onboard
 
 *Profile-driven enrollment for Macs managed by Microsoft Intune.*
 
-[![Latest release](https://img.shields.io/github/v/release/JordyThery/IntuneOnboard?label=release)](https://github.com/JordyThery/IntuneOnboard/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/JordyThery/IntuneOnboard/total)](https://github.com/JordyThery/IntuneOnboard/releases)
+[![Latest release](https://img.shields.io/github/v/release/JordyThery/AppleBusinessOnboard?label=release)](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/JordyThery/AppleBusinessOnboard/total)](https://github.com/JordyThery/AppleBusinessOnboard/releases)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -21,7 +21,7 @@ A SwiftUI app and a root daemon, configured by a single configuration profile.
 The profile has a `provisioning` and an `onboarding` dictionary; either may be
 omitted.
 
-[![Intune Onboard: provisioning during Setup Assistant](Docs/media/intune-onboard-demo.jpg)](Docs/media/intune-onboard-demo.mp4)
+[![Apple Business Onboard: provisioning during Setup Assistant](Docs/media/intune-onboard-demo.jpg)](Docs/media/intune-onboard-demo.mp4)
 
 [Watch a full enrollment](Docs/media/intune-onboard-demo.mp4) (2 min): Automated Device Enrollment, provisioning, Platform SSO registration and onboarding.
 
@@ -33,8 +33,8 @@ omitted.
 
 ## Installation
 
-Download `IntuneOnboard-<version>.pkg` from the
-[latest release](https://github.com/JordyThery/IntuneOnboard/releases/latest)
+Download `AppleBusinessOnboard-<version>.pkg` from the
+[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
 and deploy it in Intune as a **required** line-of-business app, after the
 settings profile. [`Docs/GettingStarted.md`](Docs/GettingStarted.md) walks
 through it; [`Docs/Operations.md`](Docs/Operations.md) lists the installed
@@ -58,13 +58,13 @@ files and where state and logs are kept.
 Both stages run without a profile or daemon, against an in-memory Mac:
 
 ```sh
-open -a "Intune Onboard.app" --args --demo provisioning
-open -a "Intune Onboard.app" --args --demo onboarding
+open -a "Apple Business Onboard.app" --args --demo provisioning
+open -a "Apple Business Onboard.app" --args --demo onboarding
 ```
 
 ## Network use
 
-Intune Onboard contacts only:
+Apple Business Onboard contacts only:
 
 - the download hosts of the apps your Installomator labels install (the
   example's `rosetta2` label uses Apple's software update service);
@@ -77,14 +77,14 @@ no analytics and has no server of its own.
 
 ## Building
 
-Open `IntuneOnboard.xcodeproj` and build the `IntuneOnboard` scheme, or run
+Open `AppleBusinessOnboard.xcodeproj` and build the `AppleBusinessOnboard` scheme, or run
 `Scripts/build-pkg.sh` for an installer package. Set `TEAM_ID`,
 `DEVELOPER_ID_APP`, `DEVELOPER_ID_INSTALLER` and `NOTARY_PROFILE` for a signed,
 notarized build. See [`Docs/TestRunbook.md`](Docs/TestRunbook.md).
 
 | Path | Contents |
 |---|---|
-| `IntuneOnboard/` | App target |
+| `AppleBusinessOnboard/` | App target |
 | `onboardd/` | Root daemon, embedded in the app bundle |
 | `Packages/OnboardCore/` | `OnboardCore` (logic), `OnboardCLI` (`onboardd` subcommands), `OnboardUI` (views) |
 | `LaunchServices/` | LaunchDaemon and LaunchAgent |
@@ -114,7 +114,7 @@ export from the log panel (⌘L).
 
 ## Credits
 
-Inspired by **Jamf Setup Manager** and **Jamf Setup Checklist**. Intune Onboard
+Inspired by **Jamf Setup Manager** and **Jamf Setup Checklist**. Apple Business Onboard
 is an independent implementation and shares no code with either.
 
 Bundled, unmodified, under the Apache License 2.0:
@@ -135,7 +135,7 @@ Swedish and `existingMacs` were contributed by
 
 ## Support
 
-If Intune Onboard saves you time, you can [buy me a coffee](https://buymeacoffee.com/jordythery). ☕️
+If Apple Business Onboard saves you time, you can [buy me a coffee](https://buymeacoffee.com/jordythery). ☕️
 
 ## Disclaimer
 

@@ -29,12 +29,12 @@ actor DaemonCoordinator {
         let logging = (try? ConfigLoader.load())?.logging ?? Configuration.Logging()
         sinkSettings = (logging.maxFileSizeMB, logging.keepArchives)
         fileLog = RotatingFileSink(
-            fileURL: URL(filePath: "/var/log/IntuneOnboard/onboard.log"),
+            fileURL: URL(filePath: "/var/log/AppleBusinessOnboard/onboard.log"),
             maxFileSizeMB: logging.maxFileSizeMB,
             keepArchives: logging.keepArchives
         )
         installomatorLog = RotatingFileSink(
-            fileURL: URL(filePath: "/var/log/IntuneOnboard/onboard-installomator.log"),
+            fileURL: URL(filePath: "/var/log/AppleBusinessOnboard/onboard-installomator.log"),
             maxFileSizeMB: logging.maxFileSizeMB,
             keepArchives: logging.keepArchives
         )
@@ -44,12 +44,12 @@ actor DaemonCoordinator {
         guard (logging.maxFileSizeMB, logging.keepArchives) != sinkSettings else { return }
         sinkSettings = (logging.maxFileSizeMB, logging.keepArchives)
         fileLog = RotatingFileSink(
-            fileURL: URL(filePath: "/var/log/IntuneOnboard/onboard.log"),
+            fileURL: URL(filePath: "/var/log/AppleBusinessOnboard/onboard.log"),
             maxFileSizeMB: logging.maxFileSizeMB,
             keepArchives: logging.keepArchives
         )
         installomatorLog = RotatingFileSink(
-            fileURL: URL(filePath: "/var/log/IntuneOnboard/onboard-installomator.log"),
+            fileURL: URL(filePath: "/var/log/AppleBusinessOnboard/onboard-installomator.log"),
             maxFileSizeMB: logging.maxFileSizeMB,
             keepArchives: logging.keepArchives
         )

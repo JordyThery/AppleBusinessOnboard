@@ -3,25 +3,25 @@
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>be.jordythery.intuneonboard.daemon</string>
+	<string>be.jordythery.applebusinessonboard.daemon</string>
 	<!-- Absolute path into the app bundle; AssociatedBundleIdentifiers gives the
 	     app attribution in System Settings > Login Items. -->
 	<key>Program</key>
-	<string>/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd</string>
+	<string>/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd</string>
 	<key>AssociatedBundleIdentifiers</key>
 	<array>
-		<string>be.jordythery.intuneonboard</string>
+		<string>be.jordythery.applebusinessonboard</string>
 	</array>
 	<key>MachServices</key>
 	<dict>
-		<key>be.jordythery.intuneonboard.xpc</key>
+		<key>be.jordythery.applebusinessonboard.xpc</key>
 		<true/>
 	</dict>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>StandardOutPath</key>
-	<string>/var/log/IntuneOnboard/onboardd.stdout.log</string>
+	<string>/var/log/AppleBusinessOnboard/onboardd.stdout.log</string>
 	<key>StandardErrorPath</key>
-	<string>/var/log/IntuneOnboard/onboardd.stderr.log</string>
+	<string>/var/log/AppleBusinessOnboard/onboardd.stderr.log</string>
 </dict>
 </plist>

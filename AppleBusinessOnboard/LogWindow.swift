@@ -11,7 +11,7 @@ final class LogWindow {
     static let shared = LogWindow()
 
     /// Distinguishes this window from the main window.
-    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.intuneonboard.logPanel")
+    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.applebusinessonboard.logPanel")
 
     private var window: NSWindow?
 

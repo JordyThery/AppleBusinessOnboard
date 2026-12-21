@@ -77,8 +77,8 @@ public struct LogFile: Identifiable, Equatable, Sendable {
     /// This app's log, for both stages.
     public static let app = LogFile(
         id: "app",
-        title: "Intune Onboard",
-        source: .file(URL(filePath: "/var/log/IntuneOnboard/onboard.log")),
+        title: "Apple Business Onboard",
+        source: .file(URL(filePath: "/var/log/AppleBusinessOnboard/onboard.log")),
         levels: .ourPhrasing
     )
 
@@ -97,7 +97,7 @@ public struct LogFile: Identifiable, Equatable, Sendable {
         title: "Installer",
         source: .file(URL(filePath: "/var/log/install.log")),
         summaryPatterns: [
-            "IntuneOnboard", "intuneonboard",
+            "AppleBusinessOnboard", "applebusinessonboard",
             "Installed", "install failed", "Install Failed", "Error",
         ],
         noisePatterns: installerNoise
@@ -364,7 +364,7 @@ public enum LogInspection {
                 calendar: .current
             )
         )
-        let folder = parent.appending(path: "IntuneOnboardLogs-\(stamp)")
+        let folder = parent.appending(path: "AppleBusinessOnboardLogs-\(stamp)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
         // Several tabs can read the same file. Copies are unfiltered.
@@ -417,5 +417,5 @@ public enum LogInspection {
 
 public extension Notification.Name {
     /// Posted by the ⌘L shortcut.
-    static let onboardShowLog = Notification.Name("be.jordythery.intuneonboard.showLog")
+    static let onboardShowLog = Notification.Name("be.jordythery.applebusinessonboard.showLog")
 }

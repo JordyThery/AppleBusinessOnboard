@@ -10,7 +10,7 @@ and are performed by the daemon over XPC:
 
 | Operation | Runs in |
 |---|---|
-| Downloading a wallpaper to `/Library/Application Support/IntuneOnboard/wallpaper` | Daemon |
+| Downloading a wallpaper to `/Library/Application Support/AppleBusinessOnboard/wallpaper` | Daemon |
 | Removing the user from the admin group | Daemon |
 | desktoppr, dockutil, utiluti, opening apps and URLs | App |
 

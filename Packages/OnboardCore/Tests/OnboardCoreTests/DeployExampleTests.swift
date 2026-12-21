@@ -17,7 +17,7 @@ import Testing
     private let permissiveChecks = ConfigValidator.FileChecks { _ in (ownerUID: 0, permissions: 0o755) }
 
     @Test func preferenceFileExampleIsValid() throws {
-        let url = repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.plist")
+        let url = repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.plist")
         let data = try Data(contentsOf: url)
         let root = try #require(
             try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
@@ -55,8 +55,8 @@ import Testing
 
     /// The `.plist` is a complete document and the `.mobileconfig` a profile.
     @Test func deployFilesKeepTheShapeTheirUploadRouteExpects() throws {
-        let plist = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.plist"))
-        let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.mobileconfig"))
+        let plist = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.plist"))
+        let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.mobileconfig"))
 
         for data in [plist, profile] {
             // A BOM or leading whitespace breaks the Intune upload.
@@ -71,7 +71,7 @@ import Testing
 
     @Test func examplePlistIsValid() throws {
         let configuration = try ConfigLoader.parseAndValidate(
-            try settings(at: "Deploy/be.jordythery.intuneonboard.example.plist"),
+            try settings(at: "Deploy/be.jordythery.applebusinessonboard.example.plist"),
             fileChecks: permissiveChecks
         )
         #expect(configuration.provisioning?.items.count == 6)
@@ -88,9 +88,9 @@ import Testing
         let keys = try parserKeys()
         #expect(keys.count >= 60, "the key extraction stopped working; it found only \(keys.count)")
 
-        let url = repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.example.plist")
+        let url = repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.example.plist")
         let text = try String(contentsOf: url, encoding: .utf8)
-        let present = try keysPresent(in: settings(at: "Deploy/be.jordythery.intuneonboard.example.plist"))
+        let present = try keysPresent(in: settings(at: "Deploy/be.jordythery.applebusinessonboard.example.plist"))
 
         // Commented out in the example: a placeholder `sha256` would fail,
         // and a live `deviceNameTemplate` would rename test Macs.
@@ -107,8 +107,8 @@ import Testing
     }
 
     @Test func exampleMobileconfigCarriesTheSameSettings() throws {
-        let fromProfile = try payload(of: "Deploy/be.jordythery.intuneonboard.example.mobileconfig")
-        let fromPlist = try settings(at: "Deploy/be.jordythery.intuneonboard.example.plist")
+        let fromProfile = try payload(of: "Deploy/be.jordythery.applebusinessonboard.example.mobileconfig")
+        let fromPlist = try settings(at: "Deploy/be.jordythery.applebusinessonboard.example.plist")
 
         #expect(
             Set(fromProfile.keys) == Set(fromPlist.keys),
@@ -121,8 +121,8 @@ import Testing
     }
 
     @Test func exampleFilesKeepTheShapeTheirUploadRouteExpects() throws {
-        let plist = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.example.plist"))
-        let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.example.mobileconfig"))
+        let plist = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.example.plist"))
+        let profile = try Data(contentsOf: repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.example.mobileconfig"))
         for data in [plist, profile] {
             #expect(data.first == UInt8(ascii: "<"), "a BOM or leading whitespace breaks Intune's upload")
         }
@@ -202,7 +202,7 @@ import Testing
     }
 
     private func preferenceFileSettings() throws -> [String: Any] {
-        let url = repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.plist")
+        let url = repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.plist")
         let data = try Data(contentsOf: url)
         return try #require(
             try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
@@ -210,7 +210,7 @@ import Testing
     }
 
     private func mobileconfigSettings() throws -> [String: Any] {
-        let url = repoRoot.appending(path: "Deploy/be.jordythery.intuneonboard.mobileconfig")
+        let url = repoRoot.appending(path: "Deploy/be.jordythery.applebusinessonboard.mobileconfig")
         let data = try Data(contentsOf: url)
         let profile = try #require(
             try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]

@@ -1,7 +1,7 @@
 # Configuration reference
 
-Preference domain `be.jordythery.intuneonboard`, read only from
-`/Library/Managed Preferences/be.jordythery.intuneonboard.plist`. Deliver it as
+Preference domain `be.jordythery.applebusinessonboard`, read only from
+`/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`. Deliver it as
 a device-assigned Custom configuration profile. User-level preferences are
 ignored because the configuration can run scripts as root.
 
@@ -9,7 +9,7 @@ Validate a file with `onboardd validate-config --path <plist>` (see
 [Validating](#validating)). An unknown key makes the profile invalid.
 
 Examples on this page are fragments of the settings dictionary.
-`Deploy/be.jordythery.intuneonboard.example.plist` is a complete profile with
+`Deploy/be.jordythery.applebusinessonboard.example.plist` is a complete profile with
 every key.
 
 ## Value types
@@ -300,7 +300,7 @@ Informational. Completes when viewed.
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `source` | path or URL, or an array | required | URLs are downloaded to `/Library/Application Support/IntuneOnboard/`. |
+| `source` | path or URL, or an array | required | URLs are downloaded to `/Library/Application Support/AppleBusinessOnboard/`. |
 | `sha256` | string | — | Verified after download. Only with a single source. |
 | `allowKeepExisting` | bool | `false` | Offers keeping the current wallpaper. |
 
@@ -360,7 +360,7 @@ Removes the signed-in user from the admin group.
 world-writable:
 
 ```sh
-ONBOARDD="/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
 sudo install -o root -g wheel -m 644 my-settings.plist /tmp/check.plist
 sudo "$ONBOARDD" validate-config --path /tmp/check.plist
 ```

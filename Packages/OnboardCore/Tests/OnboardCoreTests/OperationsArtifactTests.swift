@@ -60,7 +60,7 @@ import Testing
             encoding: .utf8
         )
         // The install path used by build-pkg.sh.
-        #expect(script.contains("/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"))
+        #expect(script.contains("/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"))
 
         // Always exit 0: Intune treats a non-zero exit as a script failure.
         #expect(script.contains("not installed"))

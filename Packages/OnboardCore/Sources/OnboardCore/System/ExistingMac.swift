@@ -1,6 +1,6 @@
 import Foundation
 
-/// `existingMacs`: whether this Mac was set up before Intune Onboard arrived.
+/// `existingMacs`: whether this Mac was set up before Apple Business Onboard arrived.
 ///
 /// Decided once, before the daemon's first run, and then kept in
 /// `DeviceState.skippedAsExisting`. Deciding again later would turn a new

@@ -17,7 +17,7 @@ public enum LiveOnboarding {
             // so real user state is not changed.
             let world = DryRunOnboardingWorld(base: probes())
             let store = StateStore(rootDirectory: URL(filePath: NSTemporaryDirectory())
-                .appending(path: "IntuneOnboard-dryrun-\(UUID().uuidString)"))
+                .appending(path: "AppleBusinessOnboard-dryrun-\(UUID().uuidString)"))
             engine = OnboardingEngine(
                 items: onboarding.items,
                 store: store,

@@ -4,22 +4,22 @@
 
 | Path | Contents |
 |---|---|
-| `/Applications/Utilities/Intune Onboard.app` | App, daemon (`Contents/MacOS/onboardd`) and bundled tools |
-| `/Library/LaunchDaemons/be.jordythery.intuneonboard.daemon.plist` | Daemon; runs provisioning |
-| `/Library/LaunchAgents/be.jordythery.intuneonboard.agent.plist` | Agent; runs onboarding at login |
-| `/Library/Application Support/IntuneOnboard/` | Device state and downloaded wallpapers |
-| `~/Library/Application Support/IntuneOnboard/state/user.json` | Onboarding state per user |
-| `/var/log/IntuneOnboard/` | `onboard.log`, `onboard-installomator.log` |
+| `/Applications/Utilities/Apple Business Onboard.app` | App, daemon (`Contents/MacOS/onboardd`) and bundled tools |
+| `/Library/LaunchDaemons/be.jordythery.applebusinessonboard.daemon.plist` | Daemon; runs provisioning |
+| `/Library/LaunchAgents/be.jordythery.applebusinessonboard.agent.plist` | Agent; runs onboarding at login |
+| `/Library/Application Support/AppleBusinessOnboard/` | Device state and downloaded wallpapers |
+| `~/Library/Application Support/AppleBusinessOnboard/state/user.json` | Onboarding state per user |
+| `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` |
 
 ## Deploying in Intune
 
 Assign everything to the same **device** group, in this order.
 
-1. **Settings profile** (required). `be.jordythery.intuneonboard.mobileconfig`
+1. **Settings profile** (required). `be.jordythery.applebusinessonboard.mobileconfig`
    as Devices → Configuration → macOS → Templates → **Custom**. The Preference
    file template rejects it (`-2016341103`), and user-assigned profiles are not
    read.
-2. **Package** (required). `IntuneOnboard-<version>.pkg` as a line-of-business
+2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` as a line-of-business
    app, assignment **required**. Intune redeploys when the build number
    changes.
 3. **Background items profile** (recommended).
@@ -57,14 +57,14 @@ not installed
 On a Mac:
 
 ```sh
-ONBOARDD="/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
 sudo "$ONBOARDD" status          # the attribute's line
 sudo "$ONBOARDD" status --json   # per-item detail
 ```
 
 ## Logs
 
-Press **⌘L** in the app for the log panel. It has tabs for Intune Onboard,
+Press **⌘L** in the app for the log panel. It has tabs for Apple Business Onboard,
 Installomator, the macOS installer and Intune, and **Export…** copies them, with
 recent MDM log entries, to `/Users/Shared`. During Setup Assistant it is the
 only way to view logs.
@@ -93,19 +93,19 @@ the reset (`resetAt`) and has no completion marker. Until the next run starts,
 `deviceResetAt`.
 
 On a Mac that is already set up, a provisioning re-run (`reset --device`, then
-`sudo launchctl kickstart -k system/be.jordythery.intuneonboard.daemon`) runs
+`sudo launchctl kickstart -k system/be.jordythery.applebusinessonboard.daemon`) runs
 in the background without a window. The provisioning window opens by itself
 only during Setup Assistant, and the agent decides whether to show anything
 only at login.
 
 To follow the run:
 
-- Open Intune Onboard from `/Applications/Utilities` while it runs. It shows
+- Open Apple Business Onboard from `/Applications/Utilities` while it runs. It shows
   the provisioning progress if the signed-in user has no onboarding steps
   left. If onboarding steps remain, it shows onboarding instead.
 - `sudo "$ONBOARDD" status --json`
 - The log panel (**⌘L**) in the app.
-- `/var/log/IntuneOnboard/onboard-installomator.log`
+- `/var/log/AppleBusinessOnboard/onboard-installomator.log`
 
 After the run, a failure is shown at the next login, with **Retry failed
 items**. A successful run shows nothing.

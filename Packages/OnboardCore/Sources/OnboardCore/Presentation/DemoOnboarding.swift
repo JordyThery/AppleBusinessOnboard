@@ -213,7 +213,7 @@ public enum DemoOnboarding {
     public static func makeEngine() -> OnboardingEngine {
         let world = DemoOnboardingWorld()
         let store = StateStore(rootDirectory: URL(filePath: NSTemporaryDirectory())
-            .appending(path: "IntuneOnboard-demo-\(UUID().uuidString)"))
+            .appending(path: "AppleBusinessOnboard-demo-\(UUID().uuidString)"))
         return OnboardingEngine(
             items: items(),
             store: store,

@@ -2,11 +2,11 @@
 # postinstall — start the daemon, and the agent for the console user.
 set -u
 
-DAEMON_LABEL="be.jordythery.intuneonboard.daemon"
-AGENT_LABEL="be.jordythery.intuneonboard.agent"
+DAEMON_LABEL="be.jordythery.applebusinessonboard.daemon"
+AGENT_LABEL="be.jordythery.applebusinessonboard.agent"
 
-/bin/mkdir -p /var/log/IntuneOnboard
-/bin/chmod 755 /var/log/IntuneOnboard
+/bin/mkdir -p /var/log/AppleBusinessOnboard
+/bin/chmod 755 /var/log/AppleBusinessOnboard
 
 /bin/launchctl bootstrap system "/Library/LaunchDaemons/$DAEMON_LABEL.plist" || true
 

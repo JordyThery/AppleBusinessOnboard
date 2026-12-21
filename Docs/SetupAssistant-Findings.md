@@ -7,7 +7,7 @@ Technical notes on showing the provisioning window during Setup Assistant.
 - The daemon polls the console user (`SCDynamicStoreCopyConsoleUser`) every
   two seconds.
 - When it is `_mbsetupuser`, the daemon runs
-  `launchctl asuser <uid> /usr/bin/open -a "Intune Onboard.app" --args --mode setup-assistant`.
+  `launchctl asuser <uid> /usr/bin/open -a "Apple Business Onboard.app" --args --mode setup-assistant`.
 - The window appears once enrollment completes and Setup Assistant moves to
   its next pane. Enable **Await Final Configuration** so there is a pane to
   appear over.

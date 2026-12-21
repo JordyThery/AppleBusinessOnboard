@@ -8,7 +8,7 @@ public final class PowerAssertion: @unchecked Sendable {
     private var active = false
     private let lock = NSLock()
 
-    public init(reason: String = "Intune Onboard provisioning in progress") {
+    public init(reason: String = "Apple Business Onboard provisioning in progress") {
         let result = IOPMAssertionCreateWithName(
             kIOPMAssertionTypePreventSystemSleep as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The parsed configuration for domain `be.jordythery.intuneonboard`.
+/// The parsed configuration for domain `be.jordythery.applebusinessonboard`.
 public struct Configuration: Equatable, Sendable {
     /// Other schema versions are rejected.
     public static let supportedSchemaVersion = 1
@@ -145,7 +145,7 @@ public struct Configuration: Equatable, Sendable {
         }
     }
 
-    /// Macs set up before Intune Onboard was deployed.
+    /// Macs set up before Apple Business Onboard was deployed.
     public struct ExistingMacs: Equatable, Sendable {
         public static let defaultSetupOlderThanHours = 24
 

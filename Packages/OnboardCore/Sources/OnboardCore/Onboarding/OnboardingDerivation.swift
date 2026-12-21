@@ -117,7 +117,7 @@ extension OnboardingItem.DefaultAppsSpec {
 public enum WallpaperLocation {
     /// Root-owned directory the daemon downloads into, shared by all users.
     public static let sharedDirectory = URL(
-        filePath: "/Library/Application Support/IntuneOnboard/wallpaper"
+        filePath: "/Library/Application Support/AppleBusinessOnboard/wallpaper"
     )
 
     /// Local path for a source. Downloads are named by URL hash prefix and

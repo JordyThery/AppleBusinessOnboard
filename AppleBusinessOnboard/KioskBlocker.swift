@@ -65,5 +65,5 @@ enum KioskBlocker {
         )
     }
 
-    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.intuneonboard.kioskBlocker")
+    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.applebusinessonboard.kioskBlocker")
 }

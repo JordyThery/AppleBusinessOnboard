@@ -121,15 +121,15 @@ public struct SetupAssistantSession: Codable, Equatable, Sendable {
 
 /// Reads and writes state files atomically.
 ///
-///     /Library/Application Support/IntuneOnboard/
+///     /Library/Application Support/AppleBusinessOnboard/
 ///         state/device.json
 ///         progress.json              (world-readable)
-///     ~/Library/Application Support/IntuneOnboard/
+///     ~/Library/Application Support/AppleBusinessOnboard/
 ///         state/user.json
 public struct StateStore: Sendable {
     public let rootDirectory: URL
 
-    public static let deviceDefaultDirectory = URL(filePath: "/Library/Application Support/IntuneOnboard")
+    public static let deviceDefaultDirectory = URL(filePath: "/Library/Application Support/AppleBusinessOnboard")
 
     public init(rootDirectory: URL = StateStore.deviceDefaultDirectory) {
         self.rootDirectory = rootDirectory
@@ -137,7 +137,7 @@ public struct StateStore: Sendable {
 
     public static func forCurrentUser() -> StateStore {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return StateStore(rootDirectory: base.appending(path: "IntuneOnboard"))
+        return StateStore(rootDirectory: base.appending(path: "AppleBusinessOnboard"))
     }
 
     /// The store in a named user's home directory, for callers running as
@@ -146,7 +146,7 @@ public struct StateStore: Sendable {
         guard let home = NSHomeDirectoryForUser(name) else { return nil }
         return StateStore(
             rootDirectory: URL(filePath: home)
-                .appending(path: "Library/Application Support/IntuneOnboard")
+                .appending(path: "Library/Application Support/AppleBusinessOnboard")
         )
     }
 

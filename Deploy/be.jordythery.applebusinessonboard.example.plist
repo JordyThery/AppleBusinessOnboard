@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Intune Onboard: example configuration with every key.
-    Domain be.jordythery.intuneonboard, schemaVersion 1.
+    Apple Business Onboard: example configuration with every key.
+    Domain be.jordythery.applebusinessonboard, schemaVersion 1.
 
-    Upload be.jordythery.intuneonboard.example.mobileconfig, which is generated
+    Upload be.jordythery.applebusinessonboard.example.mobileconfig, which is generated
     from this file, as a Custom profile assigned to a device group. This file
     is for reading and for onboardd validate-config.
 
@@ -33,7 +33,7 @@
 	<key>requireADE</key>
 	<false/>
 
-	<!-- Macs already in use when Intune Onboard is rolled out. With skip true,
+	<!-- Macs already in use when Apple Business Onboard is rolled out. With skip true,
 	     a Mac whose Setup Assistant finished at least setupOlderThanHours
 	     (default 24) before the first run is marked complete: nothing runs or
 	     is shown. Decided once; new Macs get the full flow. -->
@@ -48,7 +48,7 @@
 	</dict>
 
 
-	<!-- Log rotation for /var/log/IntuneOnboard. -->
+	<!-- Log rotation for /var/log/AppleBusinessOnboard. -->
 	<key>logging</key>
 	<dict>
 		<!-- Default 10. -->

@@ -92,8 +92,8 @@ import Testing
     /// Errors in the requirement string only appear in signed builds.
     @Test func namesBothSigningIdentitiesExactly() {
         let requirement = CodeSigning.peerRequirement(teamIdentifier: "TEAMID1234")
-        #expect(requirement.contains("identifier \"be.jordythery.intuneonboard\""))
-        #expect(requirement.contains("identifier \"be.jordythery.intuneonboard.daemon\""))
+        #expect(requirement.contains("identifier \"be.jordythery.applebusinessonboard\""))
+        #expect(requirement.contains("identifier \"be.jordythery.applebusinessonboard.daemon\""))
         #expect(requirement.contains("certificate leaf[subject.OU] = \"TEAMID1234\""))
         #expect(requirement.contains("anchor apple generic"))
     }
@@ -516,7 +516,7 @@ private struct FailingRunner: ProcessRunning {
         let file = LogFile(id: "t", title: "T", source: .file(source))
         let folder = try LogInspection.export([file], to: parent)
 
-        #expect(folder.lastPathComponent.hasPrefix("IntuneOnboardLogs-"))
+        #expect(folder.lastPathComponent.hasPrefix("AppleBusinessOnboardLogs-"))
         let copied = folder.appending(path: source.lastPathComponent)
         #expect(try String(contentsOf: copied, encoding: .utf8) == "hello from the onboarding log")
     }
@@ -543,7 +543,7 @@ private struct FailingRunner: ProcessRunning {
 
     @Test func fourTabsWithDistinctIDs() {
         // Covers both stages.
-        #expect(LogFile.all.map(\.title) == ["Intune Onboard", "Installomator", "Installer", "Intune"])
+        #expect(LogFile.all.map(\.title) == ["Apple Business Onboard", "Installomator", "Installer", "Intune"])
         #expect(Set(LogFile.all.map(\.id)).count == LogFile.all.count)
         #expect(LogFile.app.summaryPatterns.isEmpty, "our own log is already terse")
         // Installomator's own log file.
@@ -580,9 +580,9 @@ private struct FailingRunner: ProcessRunning {
     /// Hides PackageKit sandbox lines, which contain this app's bundle id.
     @Test func packageKitSandboxScaffoldingIsDroppedButOutcomesSurvive() {
         let text = """
-        2026-09-17 12:02:04+02:00 Mac installd[512]: PackageKit: Executing script "preinstall" in /Library/InstallerSandboxes/.PKInstallSandboxManager/E6FCC341/activeSandbox/Scripts/be.jordythery.intuneonboard.9bWoVD
-        2026-09-17 12:02:05+02:00 Mac installd[512]: PackageKit: Parent bundle be.jordythery.intuneonboard will be atomically shoved.
-        2026-09-17 12:02:05+02:00 Mac installd[512]: PackageKit: Writing receipt for be.jordythery.intuneonboard to /var/db/receipts
+        2026-09-17 12:02:04+02:00 Mac installd[512]: PackageKit: Executing script "preinstall" in /Library/InstallerSandboxes/.PKInstallSandboxManager/E6FCC341/activeSandbox/Scripts/be.jordythery.applebusinessonboard.9bWoVD
+        2026-09-17 12:02:05+02:00 Mac installd[512]: PackageKit: Parent bundle be.jordythery.applebusinessonboard will be atomically shoved.
+        2026-09-17 12:02:05+02:00 Mac installd[512]: PackageKit: Writing receipt for be.jordythery.applebusinessonboard to /var/db/receipts
         """
         let cleaned = LogInspection.removeNoise(text, patterns: LogFile.installerNoise)
         #expect(!cleaned.contains("InstallerSandboxes"))

@@ -420,7 +420,7 @@ private final class FakeActions: OnboardingActing, @unchecked Sendable {
         // An app the user opened stays covered…
         #expect(!FocusExemptions.allowsBackdropLift(for: "com.apple.Safari"))
         // …and returning to this app restores the backdrop.
-        #expect(!FocusExemptions.allowsBackdropLift(for: "be.jordythery.intuneonboard"))
+        #expect(!FocusExemptions.allowsBackdropLift(for: "be.jordythery.applebusinessonboard"))
         #expect(!FocusExemptions.allowsBackdropLift(for: nil))
         FocusExemptions.removeAll()
     }

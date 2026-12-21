@@ -6,11 +6,11 @@
 	<array>
 		<dict>
 			<key>PayloadDisplayName</key>
-			<string>Intune Onboard settings (example)</string>
+			<string>Apple Business Onboard settings (example)</string>
 			<key>PayloadIdentifier</key>
-			<string>be.jordythery.intuneonboard.settings</string>
+			<string>be.jordythery.applebusinessonboard.settings</string>
 			<key>PayloadType</key>
-			<string>be.jordythery.intuneonboard</string>
+			<string>be.jordythery.applebusinessonboard</string>
 			<key>PayloadUUID</key>
 			<string>B7E4D9C1-3F62-4A8E-9D05-7C1E4B2A6F31</string>
 			<key>PayloadVersion</key>
@@ -403,11 +403,11 @@ exit 0
 		</dict>
 	</array>
 	<key>PayloadDescription</key>
-	<string>Every available Intune Onboard setting. The annotated version, with a comment on each key, is be.jordythery.intuneonboard.example.plist.</string>
+	<string>Every available Apple Business Onboard setting. The annotated version, with a comment on each key, is be.jordythery.applebusinessonboard.example.plist.</string>
 	<key>PayloadDisplayName</key>
-	<string>Intune Onboard (example — every key)</string>
+	<string>Apple Business Onboard (example — every key)</string>
 	<key>PayloadIdentifier</key>
-	<string>be.jordythery.intuneonboard.example</string>
+	<string>be.jordythery.applebusinessonboard.example</string>
 	<key>PayloadOrganization</key>
 	<string>Contoso</string>
 	<key>PayloadRemovalDisallowed</key>

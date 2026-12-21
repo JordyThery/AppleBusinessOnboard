@@ -66,7 +66,7 @@ struct AboutThisMacPopover: View {
             }
             .padding(.horizontal, 20)
 
-            Text(verbatim: "Intune Onboard")
+            Text(verbatim: "Apple Business Onboard")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .padding(.top, 16)

@@ -10,7 +10,7 @@ import os
 /// decides when it is shown.
 @MainActor
 enum FocusBackdrop {
-    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.intuneonboard.focusBackdrop")
+    static let identifier = NSUserInterfaceItemIdentifier("be.jordythery.applebusinessonboard.focusBackdrop")
 
     private static var windows: [NSWindow] = []
     private static var appearance: (background: IconSpec?, blur: Bool) = (nil, false)

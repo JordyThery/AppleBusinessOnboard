@@ -50,7 +50,7 @@ struct SetupAssistantLauncher: AppLaunching {
         let candidate = executable
             .deletingLastPathComponent()  // MacOS
             .deletingLastPathComponent()  // Contents
-            .deletingLastPathComponent()  // Intune Onboard.app
+            .deletingLastPathComponent()  // Apple Business Onboard.app
         if candidate.pathExtension == "app" {
             return candidate
         }
@@ -61,6 +61,6 @@ struct SetupAssistantLauncher: AppLaunching {
     nonisolated static func appExecutableURL() -> URL {
         let bundle = appBundleURL()
         let name = Bundle(url: bundle)?.infoDictionary?["CFBundleExecutable"] as? String
-        return bundle.appending(path: "Contents/MacOS/\(name ?? "Intune Onboard")")
+        return bundle.appending(path: "Contents/MacOS/\(name ?? "Apple Business Onboard")")
     }
 }

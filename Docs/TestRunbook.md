@@ -5,7 +5,7 @@
 ```sh
 security find-identity -v -p codesigning | grep "Developer ID Application"
 security find-identity -v | grep "Developer ID Installer"
-xcrun notarytool store-credentials intuneonboard-notary
+xcrun notarytool store-credentials applebusinessonboard-notary
 ```
 
 `store-credentials` needs an Apple ID and an app-specific password. Xcode's
@@ -17,11 +17,11 @@ account sign-in is not used by `notarytool`.
 TEAM_ID="<TEAMID>" \
 DEVELOPER_ID_APP="Developer ID Application: <name> (<TEAMID>)" \
 DEVELOPER_ID_INSTALLER="Developer ID Installer: <name> (<TEAMID>)" \
-NOTARY_PROFILE="intuneonboard-notary" \
+NOTARY_PROFILE="applebusinessonboard-notary" \
 Scripts/build-pkg.sh
 ```
 
-Output: `dist/IntuneOnboard-<version>.pkg`. The script deletes `build/` and
+Output: `dist/AppleBusinessOnboard-<version>.pkg`. The script deletes `build/` and
 `dist/` before starting. It ends by reporting whether the package is stapled
 and accepted by Gatekeeper. Without the signing variables it builds an
 unsigned package.
@@ -29,9 +29,9 @@ unsigned package.
 To notarize an existing package:
 
 ```sh
-xcrun notarytool submit dist/IntuneOnboard-<version>.pkg \
-    --keychain-profile intuneonboard-notary --wait
-xcrun stapler staple dist/IntuneOnboard-<version>.pkg
+xcrun notarytool submit dist/AppleBusinessOnboard-<version>.pkg \
+    --keychain-profile applebusinessonboard-notary --wait
+xcrun stapler staple dist/AppleBusinessOnboard-<version>.pkg
 ```
 
 Unit tests:
@@ -53,7 +53,7 @@ During Setup Assistant:
 
 | Keys | Action |
 |---|---|
-| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/IntuneOnboardLogs-<timestamp>`. |
+| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/AppleBusinessOnboardLogs-<timestamp>`. |
 | ⌃⌥⌘Q | Quit the window. Provisioning continues. |
 | Space | Serial number barcode. |
 | ⌃⌥⌘T | Root Terminal (macOS), if the window cannot be quit. |
@@ -62,19 +62,19 @@ If the window shows "Waiting for the configuration profile…", check that the
 profile arrived:
 
 ```sh
-ls -l "/Library/Managed Preferences/be.jordythery.intuneonboard.plist"
-sudo profiles show -type configuration | grep -i intuneonboard
+ls -l "/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist"
+sudo profiles show -type configuration | grep -i applebusinessonboard
 ```
 
 ## Collecting diagnostics
 
 ```sh
-ONBOARDD="/Applications/Utilities/Intune Onboard.app/Contents/MacOS/onboardd"
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
 mkdir ~/Desktop/onboard
-sudo cp /var/log/IntuneOnboard/*.log ~/Desktop/onboard/
+sudo cp /var/log/AppleBusinessOnboard/*.log ~/Desktop/onboard/
 sudo "$ONBOARDD" status --json > ~/Desktop/onboard/status.json
 log show --last boot --info \
-    --predicate 'subsystem == "be.jordythery.intuneonboard"' \
+    --predicate 'subsystem == "be.jordythery.applebusinessonboard"' \
     > ~/Desktop/onboard/unified.log
 ```
 
@@ -84,9 +84,9 @@ Session and window events are only in the unified log.
 
 ```sh
 sudo "$ONBOARDD" reset --device
-sudo launchctl kickstart -k system/be.jordythery.intuneonboard.daemon
+sudo launchctl kickstart -k system/be.jordythery.applebusinessonboard.daemon
 ```
 
 To test settings without Intune on a Mac that is not MDM-enrolled, copy a bare
-settings plist to `/Library/Managed Preferences/be.jordythery.intuneonboard.plist`
+settings plist to `/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`
 (owner root:wheel, mode 644).

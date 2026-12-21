@@ -4,7 +4,7 @@ import SwiftUI
 /// Onboarding's built-in strings.
 enum OnboardingStrings {
     /// Not localized. `onboarding.title` overrides it.
-    static var defaultTitle: String { "Intune Onboard" }
+    static var defaultTitle: String { "Apple Business Onboard" }
 
     static var defaultMessage: String {
         .module(localized: "Configure your new Mac!", comment: "Subtitle under the product name in the sidebar, when the profile sets no message of its own.")
