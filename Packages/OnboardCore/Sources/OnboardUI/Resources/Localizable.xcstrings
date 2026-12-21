@@ -2371,50 +2371,50 @@
         }
       }
     },
-    "No Intune log yet — its agent is installed during enrollment. Export to capture the MDM entries from the system log." : {
-      "comment" : "Shown in place of an empty log for the device-management tab. \"Intune\" and \"MDM\" are product terms; keep them.",
+    "No device management activity in the last hour." : {
+      "comment" : "Shown in place of an empty log for the MDM tab, which lists device-management entries from the system log.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Noch kein Intune-Protokoll – der Agent wird bei der Registrierung installiert. Exportiere, um die MDM-Einträge aus dem Systemprotokoll zu sichern."
+            "value" : "Keine Geräteverwaltungsaktivität in der letzten Stunde."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Intune log yet — its agent is installed during enrollment. Export to capture the MDM entries from the system log."
+            "value" : "No device management activity in the last hour."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Aún no hay registro de Intune: su agente se instala durante la inscripción. Exporta para obtener las entradas MDM del registro del sistema."
+            "value" : "No hay actividad de gestión de dispositivos en la última hora."
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de journal Intune — son agent est installé pendant l’inscription. Exportez pour récupérer les entrées MDM du journal système."
+            "state" : "machine_translated",
+            "value" : "Aucune activité de gestion des appareils au cours de la dernière heure."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Ancora nessun log di Intune: l’agente viene installato durante la registrazione. Esporta per acquisire le voci MDM dal log di sistema."
+            "value" : "Nessuna attività di gestione dei dispositivi nell’ultima ora."
           }
         },
         "nl" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nog geen Intune-logboek — de agent wordt tijdens de inschrijving geïnstalleerd. Exporteer om de MDM-regels uit het systeemlogboek mee te nemen."
+            "state" : "machine_translated",
+            "value" : "Geen apparaatbeheeractiviteit in het afgelopen uur."
           }
         },
         "sv" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ingen Intune-logg ännu – agenten installeras under registreringen. Exportera för att få med MDM-posterna från systemloggen."
+            "state" : "machine_translated",
+            "value" : "Ingen enhetshanteringsaktivitet den senaste timmen."
           }
         }
       }

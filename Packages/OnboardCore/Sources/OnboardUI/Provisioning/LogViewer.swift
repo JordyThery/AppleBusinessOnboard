@@ -2,7 +2,7 @@ import AppKit
 import OnboardCore
 import SwiftUI
 
-/// The ⌘L log panel: tabs per log file, with times in a separate column.
+/// The ⌘L log panel: a tab per log, with times in a separate column.
 /// During Setup Assistant it is the only way to view logs.
 public struct LogViewer: View {
     private let onClose: () -> Void
@@ -30,10 +30,12 @@ public struct LogViewer: View {
             footer
         }
         .task(id: Refresh(file: selection, summarize: summarize)) {
-            // Re-read periodically while open.
+            // Re-read periodically while open. `log show` takes a few
+            // seconds, so the unified log is read less often than a file.
+            let interval: Duration = if case .unifiedLog = file.source { .seconds(10) } else { .seconds(2) }
             while !Task.isCancelled {
-                lines = load()
-                try? await Task.sleep(for: .seconds(2))
+                lines = await load()
+                try? await Task.sleep(for: interval)
             }
         }
     }
@@ -69,8 +71,8 @@ public struct LogViewer: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if lines.isEmpty {
-                        Text(file.id == LogFile.intune.id
-                             ? ProvisioningStrings.intuneLogUnavailableText
+                        Text(file.id == LogFile.mdm.id
+                             ? ProvisioningStrings.mdmLogEmptyText
                              : ProvisioningStrings.logUnavailableText)
                             .font(.callout)
                             .foregroundStyle(.secondary)
@@ -167,14 +169,18 @@ public struct LogViewer: View {
         }
     }
 
-    private func load() -> [LogLine] {
-        // Normal before Intune installs its agent.
-        guard let url = file.resolvedURL() else { return [] }
+    private func load() async -> [LogLine] {
+        let raw: String
+        switch file.source {
+        case .file:
+            // A missing file is normal early in enrollment.
+            guard let url = file.resolvedURL() else { return [] }
+            raw = LogInspection.tail(url)
+        case .unifiedLog(let predicate):
+            raw = await LogInspection.unifiedLogTail(predicate: predicate)
+        }
 
-        var text = LogInspection.removeNoise(
-            LogInspection.tail(url),
-            patterns: file.noisePatterns
-        )
+        var text = LogInspection.removeNoise(raw, patterns: file.noisePatterns)
         if summarize, !file.summaryPatterns.isEmpty {
             text = LogInspection.summarize(text, patterns: file.summaryPatterns)
         }

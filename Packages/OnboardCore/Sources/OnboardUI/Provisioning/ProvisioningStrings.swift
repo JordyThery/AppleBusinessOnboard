@@ -114,12 +114,11 @@ enum ProvisioningStrings {
     static var logUnavailableText: LocalizedStringResource {
         .module("Nothing logged here yet.", comment: "Shown in place of an empty log.")
     }
-    /// Shown while the Intune tab is empty; Intune installs its agent during
-    /// enrollment.
-    static var intuneLogUnavailableText: LocalizedStringResource {
+    /// Shown while the MDM tab has no entries from the last hour.
+    static var mdmLogEmptyText: LocalizedStringResource {
         .module(
-            "No Intune log yet — its agent is installed during enrollment. Export to capture the MDM entries from the system log.",
-            comment: "Shown in place of an empty log for the device-management tab. \"Intune\" and \"MDM\" are product terms; keep them."
+            "No device management activity in the last hour.",
+            comment: "Shown in place of an empty log for the MDM tab, which lists device-management entries from the system log."
         )
     }
 

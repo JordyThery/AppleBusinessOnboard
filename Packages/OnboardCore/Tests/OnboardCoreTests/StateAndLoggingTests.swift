@@ -543,7 +543,7 @@ private struct FailingRunner: ProcessRunning {
 
     @Test func fourTabsWithDistinctIDs() {
         // Covers both stages.
-        #expect(LogFile.all.map(\.title) == ["Apple Business Onboard", "Installomator", "Installer", "Intune"])
+        #expect(LogFile.all.map(\.title) == ["Apple Business Onboard", "Installomator", "Installer", "MDM"])
         #expect(Set(LogFile.all.map(\.id)).count == LogFile.all.count)
         #expect(LogFile.app.summaryPatterns.isEmpty, "our own log is already terse")
         // Installomator's own log file.
@@ -602,67 +602,87 @@ private struct FailingRunner: ProcessRunning {
         #expect(cleaned.contains("Installed \"Microsoft Edge\""))
     }
 
-    /// Hides Intune's routine "error stream" lines.
-    @Test func intuneErrorStreamBookkeepingIsNotAnError() {
+    // MARK: - MDM tab
+
+    /// The MDM tab reads mdmclient and ManagedClient from the unified log;
+    /// the export keeps the `profiles` command too.
+    @Test func mdmTabAndExportReadTheDeviceManagementEntries() {
+        guard case .unifiedLog(let predicate) = LogFile.mdm.source else {
+            Issue.record("the MDM tab must read the unified log")
+            return
+        }
+        #expect(predicate == #"process == "mdmclient" OR subsystem == "com.apple.ManagedClient""#)
+        #expect(LogInspection.mdmExportPredicate == predicate + #" OR process == "profiles""#,
+                "the export collects what the tab shows, plus the profiles command")
+        #expect(LogFile.mdm.resolvedURL() == nil, "the unified log has no file of its own")
+    }
+
+    /// `log show --style compact` output: the header goes, the type column
+    /// sets the level, and the process and subsystem prefixes are removed.
+    @Test func compactUnifiedLogLinesAreParsed() {
         let text = """
-        | IntuneMDM-Daemon | I | 17377 | ScriptOrchestrationLogger | Starting reading error stream ObjectIdentifier(0x9dc849300) State: ScriptEngine.run
-        | IntuneMDM-Daemon | I | 17377 | ScriptOrchestrationLogger | Finished reading error stream ObjectIdentifier(0x9dc849300) State: ScriptEngine.run
-        | IntuneMDM-Daemon | I | 17384 | SyncActivityRunner | Finished executing sync activity Context: verify enrollment status
-        | IntuneMDM-Daemon | E | 17384 | ProfileInstaller | Failed to install profile: timeout
+        Filtering the log data using "process == \"mdmclient\" OR subsystem == \"com.apple.ManagedClient\""
+        Timestamp               Ty Process[PID:TID]
+        2026-12-21 09:14:02.118 Df mdmclient[412:3021] [com.apple.ManagedClient:MDMDaemon] Processing server request: InstallEnterpriseApplication
+        2026-12-21 09:14:05.540 E  mdmclient[412:3021] [com.apple.ManagedClient:MDMDaemon] Could not install the package: download timed out
+        2026-12-21 09:14:08.002 Df ManagedClient[97:880] [com.apple.ManagedClient:Profiles] Installed configuration profile: Apple Business Onboard settings
         """
-        let cleaned = LogInspection.removeNoise(text, patterns: LogFile.intuneNoise)
-        #expect(!cleaned.contains("error stream"))
-        #expect(cleaned.contains("verify enrollment status"))
-        // Real failures remain.
-        #expect(cleaned.contains("Failed to install profile"))
-        let summarised = LogInspection.summarize(cleaned, patterns: LogFile.intune.summaryPatterns)
-        #expect(summarised.contains("Failed to install profile"))
+        let cleaned = LogInspection.removeNoise(text, patterns: LogFile.mdm.noisePatterns)
+        let lines = LogInspection.lines(cleaned, levels: LogFile.mdm.levels)
+
+        #expect(lines.count == 3)
+        #expect(lines.map(\.time) == ["09:14:02", "09:14:05", "09:14:08"])
+        #expect(lines[0].message == "Processing server request: InstallEnterpriseApplication")
+        #expect(lines[0].level == .normal)
+        #expect(lines[1].message.hasPrefix("Could not install the package"))
+        #expect(lines[1].level == .error, "E in the type column is an error")
+        #expect(lines[2].message.hasPrefix("Installed configuration profile"))
+
+        let summarised = LogInspection.summarize(cleaned, patterns: LogFile.mdm.summaryPatterns)
+        #expect(summarised.contains("Could not install the package"))
+        #expect(summarised.contains("Installed configuration profile"))
+    }
+
+    /// The tab runs the same `log show` as the export, and an empty result
+    /// or a failure to run `log` shows the empty-tab text, not an error line.
+    @Test func mdmTabRunsLogShowAndToleratesFailure() async {
+        let runner = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 0,
+            standardOutput: "2026-12-21 09:14:02.118 Df mdmclient[412:3021] [com.apple.ManagedClient:MDMDaemon] Checking in\n",
+            standardError: "",
+            timedOut: false
+        )])
+        let text = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: runner)
+        #expect(text.contains("Checking in"))
+        let arguments = runner.invocations.first?.arguments ?? []
+        #expect(runner.invocations.first?.executable == "/usr/bin/log")
+        #expect(arguments.starts(with: ["show", "--last", "60m", "--predicate", LogInspection.mdmPredicate]))
+        #expect(arguments.suffix(2) == ["--style", "compact"])
+
+        #expect(await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: FailingRunner()).isEmpty)
+    }
+
+    /// Only the end of a long unified log is shown, starting on a whole line.
+    @Test func mdmTabKeepsTheEndOfALongLog() async {
+        let lines = (1...200).map { "2026-12-21 09:14:02.118 Df mdmclient[412:3021] entry \($0)" }
+        let runner = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 0, standardOutput: lines.joined(separator: "\n"), standardError: "", timedOut: false
+        )])
+        let text = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, maxBytes: 1_000, runner: runner)
+        #expect(text.utf8.count <= 1_000)
+        #expect(text.hasSuffix("entry 200"))
+        #expect(text.hasPrefix("2026-12-21"), "no partial first line")
     }
 
     // MARK: - Resolving log locations
 
-    /// The newest Intune log is chosen.
-    @Test func newestFileWinsAcrossDirectories() throws {
-        let root = URL(filePath: NSTemporaryDirectory()).appending(path: "intune-\(UUID().uuidString)")
-        let first = root.appending(path: "a")
-        let second = root.appending(path: "b")
-        for directory in [first, second] {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        }
-        defer { try? FileManager.default.removeItem(at: root) }
-
-        let old = first.appending(path: "IntuneMDMDaemon 2026-09-01.log")
-        let new = second.appending(path: "IntuneMDMDaemon 2026-09-17.log")
-        let ignored = second.appending(path: "notes.txt")
-        try "old".write(to: old, atomically: true, encoding: .utf8)
-        try "new".write(to: new, atomically: true, encoding: .utf8)
-        try "nope".write(to: ignored, atomically: true, encoding: .utf8)
-        // By modification date, not name.
-        try FileManager.default.setAttributes(
-            [.modificationDate: Date(timeIntervalSince1970: 1_000)], ofItemAtPath: old.path
-        )
-
-        let file = LogFile(
-            id: "intune", title: "Intune",
-            source: .newest(in: [first, second, root.appending(path: "missing")], extension: "log")
-        )
-        // Compared by name: /var and /private/var differ as strings.
-        #expect(file.resolvedURL()?.lastPathComponent == new.lastPathComponent)
-    }
-
-    /// A missing Intune log is not an error.
+    /// A missing log file is not an error.
     @Test func missingLogResolvesToNothingRatherThanAnEmptyPath() {
         let absent = LogFile(
             id: "x", title: "X",
             source: .file(URL(filePath: "/var/log/does-not-exist-\(UUID().uuidString).log"))
         )
         #expect(absent.resolvedURL() == nil)
-
-        let emptyDirectory = LogFile(
-            id: "y", title: "Y",
-            source: .newest(in: [URL(filePath: "/var/log/no-such-directory-\(UUID().uuidString)")], extension: "log")
-        )
-        #expect(emptyDirectory.resolvedURL() == nil)
     }
 
     /// The MDM log file is written even when `log` fails.

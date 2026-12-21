@@ -1,15 +1,13 @@
 import Foundation
 
 /// The log panel's sources and parsing: this app's log, Installomator's,
-/// the installer's and Intune's.
+/// the installer's, and the device-management entries from the unified log.
 public struct LogFile: Identifiable, Equatable, Sendable {
-    /// A fixed path, or the newest matching file in a directory (Intune names
-    /// its logs by date).
+    /// A fixed path, or entries from the unified log.
     public enum Source: Equatable, Sendable {
         case file(URL)
-        /// The most recently modified file with this extension in any of
-        /// these directories.
-        case newest(in: [URL], extension: String)
+        /// Entries from the last hour matching this `log show` predicate.
+        case unifiedLog(predicate: String)
     }
 
     public let id: String
@@ -39,39 +37,15 @@ public struct LogFile: Identifiable, Equatable, Sendable {
         self.levels = levels
     }
 
-    /// The file to read, or nil if it does not exist yet (normal for Intune
-    /// early in enrollment).
+    /// The file to read, or nil if it does not exist yet. Always nil for
+    /// the unified log, which has no file of its own.
     public func resolvedURL(fileManager: FileManager = .default) -> URL? {
         switch source {
         case .file(let url):
             return fileManager.isReadableFile(atPath: url.path) ? url : nil
-        case .newest(let directories, let extensionName):
-            return Self.newestFile(in: directories, extension: extensionName, fileManager: fileManager)
+        case .unifiedLog:
+            return nil
         }
-    }
-
-    static func newestFile(
-        in directories: [URL],
-        extension extensionName: String,
-        fileManager: FileManager
-    ) -> URL? {
-        directories
-            .flatMap { directory -> [URL] in
-                let contents = try? fileManager.contentsOfDirectory(
-                    at: directory,
-                    includingPropertiesForKeys: [.contentModificationDateKey],
-                    options: [.skipsHiddenFiles]
-                )
-                return (contents ?? []).filter { $0.pathExtension == extensionName }
-            }
-            .compactMap { url -> (URL, Date)? in
-                guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey])
-                    .contentModificationDate
-                else { return nil }
-                return (url, modified)
-            }
-            .max { $0.1 < $1.1 }?
-            .0
     }
 
     /// This app's log, for both stages.
@@ -127,32 +101,25 @@ public struct LogFile: Identifiable, Equatable, Sendable {
         "mobile_obliterator",
     ]
 
-    /// The newest Intune agent log. The directory appears once Intune
-    /// installs its agent; Company Portal's log appears after first login.
-    /// MDM activity is in the unified log; see `LogInspection.captureMDMLog`.
-    public static let intune = LogFile(
-        id: "intune",
-        title: "Intune",
-        source: .newest(
-            in: [
-                URL(filePath: "/Library/Logs/Microsoft/Intune"),
-                URL(filePath: "/Library/Application Support/Microsoft/Intune/SideCar/logs"),
-                URL(filePath: NSHomeDirectory()).appending(path: "Library/Logs/Company Portal"),
-            ],
-            extension: "log"
-        ),
-        summaryPatterns: ["Error", "error", "Warning", "warn", "profile", "Profile", "enroll"],
-        noisePatterns: intuneNoise
+    /// Device management: what mdmclient and ManagedClient write to the
+    /// unified log while Apple Business enrolls the Mac and delivers its
+    /// profiles and the package. Apple Business has no agent of its own.
+    public static let mdm = LogFile(
+        id: "mdm",
+        title: "MDM",
+        source: .unifiedLog(predicate: LogInspection.mdmPredicate),
+        // Compact style marks errors and faults with E and F in the type column.
+        summaryPatterns: [" E ", " F ", "rror", "ailed", "rofile", "nstall", "nroll"],
+        noisePatterns: unifiedLogScaffolding
     )
 
-    /// Intune reading a script's stderr stream: routine, despite the word
-    /// "error".
-    static let intuneNoise = [
-        "Starting reading error stream",
-        "Finished reading error stream",
+    /// Lines `log show` prints around the entries.
+    static let unifiedLogScaffolding = [
+        "Filtering the log data using",
+        "Ty Process[PID:TID]",
     ]
 
-    public static let all: [LogFile] = [.app, .installomator, .installer, .intune]
+    public static let all: [LogFile] = [.app, .installomator, .installer, .mdm]
 }
 
 /// One displayed log line. Times are kept as strings; they are only displayed.
@@ -259,7 +226,8 @@ public enum LogInspection {
         }
     }
 
-    /// Removes Installomator's `: LEVEL : label :` and install.log's
+    /// Removes Installomator's `: LEVEL : label :`, the unified log's
+    /// `Ty process[pid:tid] [subsystem:category]` and install.log's
     /// `host process[pid]:` prefixes, keeping the level.
     private static func cleanMessage(
         _ text: String,
@@ -273,6 +241,15 @@ public enum LogInspection {
             case "ERROR": explicit = .error
             case "WARN": explicit = .warning
             default: explicit = LogLine.Level.normal
+            }
+            message = String(message[match.range.upperBound...])
+        } else if let match = message.prefixMatch(
+            of: /(Df|Db|I|E|F|A)\s+[\w.\-]+\[\d+:\d+\]\s+(?:\[[^\]]*\]\s+)?/
+        ) {
+            // The unified log's compact style: `Df mdmclient[412:3021]
+            // [com.apple.ManagedClient:MDMDaemon]`. E is an error, F a fault.
+            if match.output.1 == "E" || match.output.1 == "F" {
+                explicit = .error
             }
             message = String(message[match.range.upperBound...])
         } else if let match = message.prefixMatch(of: /\S+\s+[\w.\-]+\[\d+\]:\s*/) {
@@ -376,6 +353,52 @@ public enum LogInspection {
         return folder
     }
 
+    /// The device-management entries shown in the MDM tab.
+    public static let mdmPredicate = """
+    process == "mdmclient" OR subsystem == "com.apple.ManagedClient"
+    """
+
+    /// The export also keeps the `profiles` command's entries.
+    static let mdmExportPredicate = mdmPredicate + #" OR process == "profiles""#
+
+    /// Runs `log show` for the last `lastMinutes` minutes, in compact style.
+    /// Shared by the MDM tab and the export.
+    public static func showUnifiedLog(
+        predicate: String,
+        lastMinutes: Int = 60,
+        timeout: Duration = .seconds(20),
+        runner: ProcessRunning = LiveProcessRunner()
+    ) async throws -> ProcessResult {
+        try await runner.run(
+            executable: "/usr/bin/log",
+            arguments: [
+                "show", "--last", "\(lastMinutes)m",
+                "--predicate", predicate, "--style", "compact",
+            ],
+            environment: nil,
+            timeout: timeout,
+            lineHandler: nil
+        )
+    }
+
+    /// The end of the unified log entries for the MDM tab, like `tail` for
+    /// a file. Empty when there are none or `log` could not run.
+    public static func unifiedLogTail(
+        predicate: String,
+        maxBytes: Int = 256_000,
+        runner: ProcessRunning = LiveProcessRunner()
+    ) async -> String {
+        guard let result = try? await showUnifiedLog(predicate: predicate, runner: runner) else {
+            return ""
+        }
+        let output = result.standardOutput
+        guard output.utf8.count > maxBytes else { return output }
+        // Keep whole lines from the end.
+        let suffix = String(decoding: output.utf8.suffix(maxBytes), as: UTF8.self)
+        guard let newline = suffix.firstIndex(of: "\n") else { return suffix }
+        return String(suffix[suffix.index(after: newline)...])
+    }
+
     /// Writes the last hour of MDM activity from the unified log into the
     /// export folder. On failure, the error text is written instead.
     @discardableResult
@@ -386,22 +409,14 @@ public enum LogInspection {
         runner: ProcessRunning = LiveProcessRunner()
     ) async -> URL {
         let destination = folder.appending(path: "mdm-unified-log.txt")
-        let predicate = """
-        process == "mdmclient" OR process == "profiles" \
-        OR subsystem CONTAINS "intune" OR subsystem == "com.apple.ManagedClient"
-        """
 
         let body: String
         do {
-            let result = try await runner.run(
-                executable: "/usr/bin/log",
-                arguments: [
-                    "show", "--last", "\(lastMinutes)m",
-                    "--predicate", predicate, "--style", "compact",
-                ],
-                environment: nil,
+            let result = try await showUnifiedLog(
+                predicate: mdmExportPredicate,
+                lastMinutes: lastMinutes,
                 timeout: timeout,
-                lineHandler: nil
+                runner: runner
             )
             body = result.standardOutput.isEmpty
                 ? "no matching entries (exit \(result.exitCode), timedOut=\(result.timedOut))\n\(result.standardError)"
