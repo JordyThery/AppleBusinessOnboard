@@ -1,6 +1,34 @@
 # Setup Assistant integration
 
-Technical notes on showing the provisioning window during Setup Assistant.
+Technical notes on how Apple Business delivers the app and how the
+provisioning window is shown during Setup Assistant.
+
+## Apple Business
+
+Observed in a test enrollment on 21 December 2026:
+
+- Apple Business installs the package during Setup Assistant, about 17
+  seconds after enrollment.
+- The provisioning window covers the create-account pane, as it does with
+  other MDM solutions.
+- There is no Setup Assistant hold (`AwaitDeviceConfigured` is off). Setup
+  Assistant does not wait for provisioning; the window is the only thing that
+  keeps the user on the create-account pane.
+- The package arrives about 3 seconds before the settings profile. The daemon
+  then waits for `/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`,
+  and the window shows "Waiting for the configuration profile…". This wait is
+  the normal path, not an error: it is not logged as one and does not count as
+  a failed attempt.
+- Apple Business only accepts the settings as a managed-preferences payload
+  (`com.apple.ManagedClient.preferences`).
+- Apple Business approves the login and background items itself, from the
+  package record (service label prefix and app bundle ID prefix
+  `be.jordythery.applebusinessonboard`). No separate profile is needed.
+- Apple Business has no scripts and no custom attributes, so status is only
+  available on the Mac (`onboardd status`).
+- Apple Business creates no admin account. The user's own account, created
+  in Setup Assistant, is the only admin.
+- A GitHub release asset URL works as the package URL.
 
 ## Launch
 
@@ -8,9 +36,8 @@ Technical notes on showing the provisioning window during Setup Assistant.
   two seconds.
 - When it is `_mbsetupuser`, the daemon runs
   `launchctl asuser <uid> /usr/bin/open -a "Apple Business Onboard.app" --args --mode setup-assistant`.
-- The window appears once enrollment completes and Setup Assistant moves to
-  its next pane. Enable **Await Final Configuration** so there is a pane to
-  appear over.
+- The window appears as soon as the package has installed the app, which
+  with Apple Business is while Setup Assistant shows the create-account pane.
 - If the launch command fails (`launchctl asuser` exits non-zero, for
   example `Failed to get user context: 156: Domain creation with that UID is
   not allowed anymore` on macOS 26.7), the daemon tries again on the next
@@ -54,8 +81,7 @@ Technical notes on showing the provisioning window during Setup Assistant.
 
 - Installomator writes progress to `/var/log/Installomator.log`, not to its
   standard output after the start banner; the log panel reads that file.
-- MDM activity (`mdmclient`, `profiles`) is only in the unified log. The log
-  panel export includes the last hour of it as `mdm-unified-log.txt`.
-- Intune's Sidecar service delivers shell scripts and custom attributes.
-  Sidecar errors in the Intune log can delay the custom attribute; they do not
-  affect provisioning.
+- MDM activity (`mdmclient`, `com.apple.ManagedClient`) is only in the
+  unified log. The log panel's MDM tab shows the last hour of it, and the
+  export saves it, with the `profiles` command's entries, as
+  `mdm-unified-log.txt`.

@@ -1,12 +1,15 @@
 # Configuration reference
 
 Preference domain `be.jordythery.applebusinessonboard`, read only from
-`/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`. Deliver it as
-a device-assigned Custom configuration profile. User-level preferences are
-ignored because the configuration can run scripts as root.
+`/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`. Deliver
+the settings in a custom configuration in a device Blueprint, wrapped in a
+managed-preferences payload (`com.apple.ManagedClient.preferences`); see
+[Wrap as a profile](GettingStarted.md#wrap-as-a-profile). User-level
+preferences are ignored because the settings can run scripts as root.
 
-Validate a file with `onboardd validate-config --path <plist>` (see
-[Validating](#validating)). An unknown key makes the profile invalid.
+Validate a file with `onboardd validate-config --path <file>`, either the bare
+settings `.plist` or the `.mobileconfig` (see [Validating](#validating)). An
+unknown key makes the settings invalid.
 
 Examples on this page are fragments of the settings dictionary.
 `Deploy/be.jordythery.applebusinessonboard.example.plist` is a complete profile with

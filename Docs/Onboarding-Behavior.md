@@ -5,17 +5,16 @@ How each onboarding step is evaluated and applied. Keys are in
 
 ## Where steps run
 
-Onboarding runs in the app as the signed-in user. Two operations require root
-and are performed by the daemon over XPC:
+Onboarding runs in the app as the signed-in user. One operation requires root
+and is performed by the daemon over XPC:
 
 | Operation | Runs in |
 |---|---|
 | Downloading a wallpaper to `/Library/Application Support/AppleBusinessOnboard/wallpaper` | Daemon |
-| Removing the user from the admin group | Daemon |
 | desktoppr, dockutil, utiluti, opening apps and URLs | App |
 
-The app sends only an item id (and a source index); the daemon looks up the
-URL, hash, exclusion list and console user itself.
+The app sends only an item id and a source index; the daemon looks up the
+URL and hash itself.
 
 ## Status
 

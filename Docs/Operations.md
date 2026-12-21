@@ -11,63 +11,90 @@
 | `~/Library/Application Support/AppleBusinessOnboard/state/user.json` | Onboarding state per user |
 | `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` |
 
-## Deploying in Intune
+## Deploying in Apple Business
 
-Assign everything to the same **device** group, in this order.
+Everything goes into one **device Blueprint**. Add the Mac to the Blueprint by
+serial number.
 
-1. **Settings profile** (required). `be.jordythery.applebusinessonboard.mobileconfig`
-   as Devices → Configuration → macOS → Templates → **Custom**. The Preference
-   file template rejects it (`-2016341103`), and user-assigned profiles are not
-   read.
-2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` as a line-of-business
-   app, assignment **required**. Intune redeploys when the build number
-   changes.
-3. **Background items profile** (recommended).
-   `managed-login-items.mobileconfig` as a Custom profile. Without it, macOS
-   shows "Background Items Added" and lets the user disable the agent.
-4. **Custom attribute** (recommended). `custom-attribute-onboard-status.sh`
-   under Devices → Scripts and remediations → macOS custom attributes. Type
-   **String**; do **not** run as the signed-in user.
+1. **Settings profile** (required). A **custom configuration** with
+   `be.jordythery.applebusinessonboard.mobileconfig` or your own profile. It
+   must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
+   Apple Business accepts no other. See
+   [Wrap as a profile](GettingStarted.md#wrap-as-a-profile).
+2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
+   **macOS Packages**:
+   - **URL**: the https link of the package on the
+     [release page](https://github.com/JordyThery/AppleBusinessOnboard/releases).
+     Apple Business does not host the package; it downloads it from this URL.
+     A GitHub release asset works.
+   - **SHA-256 hash**: from the release notes.
+   - **Bundle identifier**: `be.jordythery.applebusinessonboard`.
+3. **Login and background items** (required). On the package record, approve
+   them with:
+   - service label prefix `be.jordythery.applebusinessonboard`
+   - app bundle ID prefix `be.jordythery.applebusinessonboard`
 
-If the package arrives before the profile, the app waits ten minutes for it,
-then retries at the next login.
+   This covers the daemon and the agent. Without it, macOS shows "Background
+   Items Added" and lets the user switch the agent off.
 
-Enable **Await Final Configuration** in the Automated Device Enrollment profile,
-so Setup Assistant waits and the provisioning window has a pane to appear over.
+Apple Business installs the package during Setup Assistant, a few seconds
+after enrollment. The settings profile usually arrives a few seconds later;
+until then the window shows "Waiting for the configuration profile…". This is
+the normal order, not an error. If no profile arrives within ten minutes, the
+app tries again at the next login.
 
-## Status reporting
+Apple Business does not hold Setup Assistant while the package runs. The
+provisioning window covers the create-account pane and is the only thing that
+keeps the user there.
 
-The custom attribute reports both stages:
+### Limits
+
+- A device Blueprint is required: the settings are read only from a
+  device-level profile, and the package is installed for the device.
+- Apple Business does not host the package. Keep the release asset, or your
+  own copy on an https server, available for as long as Macs enroll.
+- The user's own account, created in Setup Assistant, is the only admin
+  account. It stays an administrator.
+- Apple Business has no scripts or custom attributes, so status is only
+  available on the Mac.
+
+## Status
+
+Status is read on the Mac itself:
+
+```sh
+ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
+sudo "$ONBOARDD" status          # one line for both stages
+sudo "$ONBOARDD" status --json   # per-item detail
+```
+
+Example lines:
 
 ```
 provisioning: complete (4/4) · onboarding: in progress (jordy, 3/8)
 provisioning: failed (1 failed, 4/4 finished) · onboarding: no console user
 provisioning: not applicable (requireADE)
 provisioning: skipped (existing Mac) · onboarding: complete (jordy)
-not installed
 ```
 
 | Value | Meaning |
 |---|---|
 | `not applicable (requireADE)` | `requireADE` is set and the Mac was not enrolled through ADE; nothing runs. |
 | `skipped (existing Mac)` | `existingMacs` marked the Mac complete without running either stage. |
-| `not installed` | The package is not installed. |
-| `onboarding: not started` | Common right after enrollment; Intune reports the value from its last script run. |
-
-On a Mac:
-
-```sh
-ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
-sudo "$ONBOARDD" status          # the attribute's line
-sudo "$ONBOARDD" status --json   # per-item detail
-```
+| `onboarding: no console user` | Nobody is signed in, for example during Setup Assistant. |
 
 ## Logs
 
-Press **⌘L** in the app for the log panel. It has tabs for Apple Business Onboard,
-Installomator, the macOS installer and Intune, and **Export…** copies them, with
-recent MDM log entries, to `/Users/Shared`. During Setup Assistant it is the
-only way to view logs.
+Press **⌘L** in the app for the log panel. It has tabs for Apple Business
+Onboard, Installomator, the macOS installer and **MDM**, and **Export…** copies
+them to `/Users/Shared`. During Setup Assistant it is the only way to view
+logs.
+
+The MDM tab shows the last hour of device-management entries from the
+unified log (the `mdmclient` process and the `com.apple.ManagedClient`
+subsystem): enrollment, the profiles and the package arriving. It refreshes
+every ten seconds. The export saves the same entries, plus those of the
+`profiles` command, as `mdm-unified-log.txt`.
 
 Script output is logged line by line, prefixed with the item id:
 
@@ -112,8 +139,11 @@ items**. A successful run shows nothing.
 
 ## Upgrading
 
-Deploy the new package. The installer restarts the daemon and agent without a
-reboot. State is kept: completed provisioning and onboarding do not run again.
+On the package record, replace the URL and the SHA-256 hash with those of the
+new release. The installer restarts the daemon and agent without a reboot.
+State is kept: completed provisioning and onboarding do not run again.
+How quickly Apple Business installs an updated package record on Macs that
+are already enrolled has not been tested yet.
 
 ## Uninstalling
 

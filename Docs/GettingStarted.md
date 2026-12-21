@@ -1,7 +1,12 @@
 # Getting started
 
-Three steps: see it run, validate your configuration in dry run, then enroll a
+Three steps: see it run, validate your settings in dry run, then enroll a
 Mac. Only the last step changes anything.
+
+Everything you deploy goes into one **device Blueprint** in Apple Business: a
+custom configuration with the settings and the package under macOS Packages.
+Apple Business does not host the package; it downloads it from the https URL
+you give it, such as the package link of a GitHub release.
 
 ## 1. Run the demo
 
@@ -20,8 +25,9 @@ onboarding demo is interactive and applies nothing.
 
 ## 2. Configure in dry run
 
-This needs one Mac already enrolled in your tenant. With `dryRun` set, the
-app renders every step and changes nothing.
+This needs one Mac that is already enrolled in Apple Business and added to a
+device Blueprint by serial number. With `dryRun` set, the app renders every
+step and changes nothing.
 
 ### Create the settings
 
@@ -49,13 +55,13 @@ Save as `my-settings.plist`:
 		<array>
 			<dict>
 				<key>id</key>
-				<string>edge</string>
+				<string>chrome</string>
 				<key>kind</key>
 				<string>installomator</string>
 				<key>label</key>
-				<string>microsoftedge</string>
+				<string>googlechromepkg</string>
 				<key>title</key>
-				<string>Microsoft Edge</string>
+				<string>Google Chrome</string>
 			</dict>
 		</array>
 	</dict>
@@ -88,7 +94,7 @@ Save as `my-settings.plist`:
 				<string>add</string>
 				<key>items</key>
 				<array>
-					<string>/Applications/Microsoft Edge.app</string>
+					<string>/Applications/Google Chrome.app</string>
 				</array>
 			</dict>
 		</array>
@@ -101,16 +107,54 @@ Replace the organization values. `organization.name` is the only required
 key. Unknown keys cause the whole profile to be rejected, so misspellings are
 reported rather than ignored.
 
+### Wrap as a profile
+
+Apple Business accepts the settings only as a managed-preferences payload
+(`com.apple.ManagedClient.preferences`). macOS writes the settings inside it to
+`/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`, where
+the app reads them.
+
+Save as `wrap.py` and run
+`python3 wrap.py my-settings.plist my-profile.mobileconfig`:
+
+```python
+import os, plistlib, sys, uuid
+settings = plistlib.load(open(sys.argv[1], "rb"))
+domain = "be.jordythery.applebusinessonboard"
+# Fixed UUIDs, made once from the settings file's name: re-wrapping after an
+# edit gives the same identifiers, so the new version replaces the old one on
+# the Mac. Rename the settings file to get a new profile.
+name = os.path.basename(sys.argv[1])
+seed = uuid.uuid5(uuid.NAMESPACE_URL, f"{domain}/{name}")
+payload = {"PayloadType": "com.apple.ManagedClient.preferences",
+           "PayloadIdentifier": f"{domain}.settings",
+           "PayloadUUID": str(uuid.uuid5(seed, "payload")).upper(),
+           "PayloadVersion": 1,
+           "PayloadDisplayName": "Apple Business Onboard settings",
+           "PayloadContent": {domain: {"Forced": [
+               {"mcx_preference_settings": settings}]}}}
+plistlib.dump({"PayloadContent": [payload], "PayloadType": "Configuration",
+               "PayloadIdentifier": f"{domain}.profile",
+               "PayloadUUID": str(uuid.uuid5(seed, "profile")).upper(),
+               "PayloadScope": "System", "PayloadVersion": 1,
+               "PayloadDisplayName": "Apple Business Onboard"},
+              open(sys.argv[2], "wb"))
+```
+
+Edit the `.plist` and re-wrap; do not edit the `.mobileconfig` directly. The
+files in `Deploy/` are made the same way by `Scripts/make-example-profile.sh`.
+
 ### Validate
 
-`validate-config` only reads root-owned files:
+On a Mac with the package installed, validate the profile you are about to
+upload. `validate-config` unwraps it, and only reads root-owned files:
 
 ```sh
-sudo cp my-settings.plist /tmp/check.plist
-sudo chown root:wheel /tmp/check.plist
-sudo chmod 644 /tmp/check.plist
+sudo cp my-profile.mobileconfig /tmp/check.mobileconfig
+sudo chown root:wheel /tmp/check.mobileconfig
+sudo chmod 644 /tmp/check.mobileconfig
 sudo "/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd" \
-    validate-config --path /tmp/check.plist
+    validate-config --path /tmp/check.mobileconfig
 ```
 
 Expected output:
@@ -127,76 +171,55 @@ configuration invalid:
     build reads it here (misspelled, or from an older schema?)
 ```
 
-Validate the `.plist`, not the `.mobileconfig`: a wrapped profile reports
-`0 provisioning item(s), 0 onboarding item(s)`.
-
-### Wrap as a profile
-
-Save as `wrap.py` and run
-`python3 wrap.py my-settings.plist my-profile.mobileconfig`:
-
-```python
-import os, plistlib, sys, uuid
-settings = plistlib.load(open(sys.argv[1], "rb"))
-domain = "be.jordythery.applebusinessonboard"
-# Fixed UUIDs, made once from the settings file's name: re-wrapping after an
-# edit gives the same UUIDs, so Intune updates the profile instead of treating
-# it as a new one. Rename the settings file to get a new profile.
-name = os.path.basename(sys.argv[1])
-seed = uuid.uuid5(uuid.NAMESPACE_URL, f"{domain}/{name}")
-payload = dict(settings, PayloadType=domain,
-               PayloadIdentifier=f"{domain}.settings",
-               PayloadUUID=str(uuid.uuid5(seed, "payload")).upper(),
-               PayloadVersion=1,
-               PayloadDisplayName="Apple Business Onboard settings")
-plistlib.dump({"PayloadContent": [payload], "PayloadType": "Configuration",
-               "PayloadIdentifier": f"{domain}.profile",
-               "PayloadUUID": str(uuid.uuid5(seed, "profile")).upper(),
-               "PayloadScope": "System", "PayloadVersion": 1,
-               "PayloadDisplayName": "Apple Business Onboard"},
-              open(sys.argv[2], "wb"))
-```
-
-Edit the `.plist` and re-wrap; do not edit the `.mobileconfig` directly.
+The bare `my-settings.plist` can be validated the same way.
 
 ### Upload
 
-Devices → Configuration → Create → New policy → macOS → Templates →
-**Custom**. Upload `my-profile.mobileconfig` and assign it to a **device**
-group.
+In Apple Business, add a **custom configuration** to a **device Blueprint**
+and upload `my-profile.mobileconfig`. Add the test Mac to the Blueprint by
+serial number.
 
-- The Preference file template rejects wrapped profiles (`-2016341103`).
-- User-assigned profiles are not read.
+The settings are read only from a device-level profile:
+`/Library/Managed Preferences/be.jordythery.applebusinessonboard.plist`.
 
 ### Check
 
 Once the profile appears in System Settings → General → Device Management,
-log out and back in. The onboarding window shows your branding and a
-**DRY RUN** badge. It reappears at every login until `dryRun` is removed.
+install the package on the test Mac and log out and back in. The onboarding
+window shows your branding and a **DRY RUN** badge. It reappears at every
+login until `dryRun` is removed.
 
 ## 3. Enroll a Mac
 
 Provisioning runs during Setup Assistant, so this step needs a Mac you can
-erase.
+erase, assigned to Apple Business.
 
-1. Remove `dryRun`, re-wrap and re-upload the profile.
-2. Upload the package: Apps → macOS → Line-of-business app, **required**, same
-   device group.
-3. Upload `managed-login-items.mobileconfig` as a Custom profile on the same
-   group, so users cannot disable the background items.
-4. Optional: add `custom-attribute-onboard-status.sh` under Devices → Scripts
-   and remediations → macOS custom attributes (String, not run as signed-in
-   user).
+1. Remove `dryRun`, re-wrap the settings and replace the profile in the
+   custom configuration.
+2. In the same device Blueprint, add the package under **macOS Packages**.
+   From the [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
+   copy the link of `AppleBusinessOnboard-<version>.pkg` as the https URL, and
+   the SHA-256 hash from the release notes. The bundle identifier is
+   `be.jordythery.applebusinessonboard`.
+3. On the package record, approve the login and background items:
+   - service label prefix `be.jordythery.applebusinessonboard`
+   - app bundle ID prefix `be.jordythery.applebusinessonboard`
 
-Deploy the settings profile before the package. Without it, the app waits ten
-minutes for configuration and then retries at the next login.
+   Without this, macOS shows "Background Items Added" and the user can switch
+   the agent off.
+4. Make sure the Mac is in the Blueprint, added by serial number.
 
-Enable **Await Final Configuration** in the Automated Device Enrollment profile,
-so Setup Assistant waits for the configuration and the provisioning window has
-a pane to appear over.
+Erase the Mac and enroll it. Apple Business installs the package during Setup
+Assistant, a few seconds after enrollment, and the provisioning window covers
+the create-account pane while the apps install. The settings profile usually
+arrives a few seconds after the package: the window shows "Waiting for the
+configuration profile…" until then, which is normal. Press **⌘L** during Setup
+Assistant to follow the log.
 
-Erase and enroll the Mac. Press **⌘L** during Setup Assistant to follow the
-log.
+Apple Business does not hold Setup Assistant until provisioning is done. The
+window is what keeps the user on the create-account pane, and **Continue
+anyway** (see [Failures](Configuration.md#failures)) lets them move on if a
+required item fails.
 
 See [`Operations.md`](Operations.md) for the full deployment reference.
 
@@ -205,12 +228,11 @@ See [`Operations.md`](Operations.md) for the full deployment reference.
 | Symptom | Cause |
 |---|---|
 | No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
-| "Waiting for the configuration profile…" | The profile has not arrived, or is assigned to a user group. |
-| Upload error `-2016341103` | The Preference file template was used; use Custom. |
+| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, or the Mac is not in the Blueprint. A few seconds of waiting is normal: the package arrives before the profile. |
+| `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
 | "Configuration invalid" | A misspelled or outdated key; the message gives its path. |
 | Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |
 | Steps succeed but nothing changes | `dryRun` is still set. |
-| `validate-config` reports 0 items | The `.mobileconfig` was validated instead of the `.plist`. |
 | A Dock app was not added | It is not installed; missing apps are skipped. |
 | A failed item did not stop provisioning | It is not `required`. A failed item is tried up to three times in total, then offered with **Retry failed items** at next login. |
 

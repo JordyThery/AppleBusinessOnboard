@@ -2,146 +2,33 @@
 
 ## Unreleased
 
-### Fixed
+### 1.0.0
 
-- Setup Assistant is no longer held by a failed provisioning run. Without
-  `allowContinueOnError`, once a failed required item has used its automatic
-  retries, the window over Setup Assistant shows **Retry failed items** and
-  **Continue anyway**. **Continue anyway** closes the window so Setup
-  Assistant can create the user account; the Mac stays marked as not
-  provisioned, `onboard.log` records the failed items, and the failure is
-  shown again at the next login. `allowContinueOnError` works as before.
-- A dry run no longer holds Setup Assistant: the window shows the result and
-  closes, whatever the outcome. Once closed, the window no longer reopens
-  during Setup Assistant, and a dry run whose preflight failed is not retried
-  until a user logs in. Before, a failing preflight in a dry run reopened the
-  window about every ten seconds until Setup Assistant ended. Reported by
-  [@peterwreiber](https://github.com/peterwreiber).
-- A dry run's preflight failures no longer count toward a real run's limit of
-  three attempts.
-- Onboarding is no longer marked complete before its steps have run when none
-  of them is `required`. The guide is now complete once the user has gone
-  through every step: done it, kept the current setting, or moved on to
-  another step. Steps marked `required` cannot be skipped this way. Until
-  then the guide opens again at the next login. Versions 1.0.1 to 1.3.0 are
-  affected: with only optional steps, the guide was marked complete before
-  its first step ran, so later steps such as `demoteUser` only ran if the
-  user opened them. Reported by
-  [@peterwreiber](https://github.com/peterwreiber).
-- At login, **Retry failed items** is disabled while a retry round runs and
-  shows which attempt is in progress, for example "Retrying… (attempt 2 of
-  3)". Repeated clicks no longer start extra runs. Reported by
-  [@peterwreiber](https://github.com/peterwreiber).
-- The documentation now states the retry limit correctly: a failed item is
-  tried at most three times in total, the first attempt included. Reported by
-  [@peterwreiber](https://github.com/peterwreiber).
-- `reset --device` now always runs provisioning again, also when
-  `existingMacs.skip` is on and the Mac was set up more than
-  `setupOlderThanHours` ago. Until the run starts, `status` reports
-  `provisioning: not started`.
+First release of Apple Business Onboard, for Macs managed by the built-in
+device management in Apple Business.
 
-### Changed
+- **Provisioning during Setup Assistant.** Apple Business installs the
+  package a few seconds after enrollment. The provisioning window covers the
+  create-account pane while Installomator labels, scripts and waits run, and
+  closes when provisioning is done. If a required item fails, the user can
+  retry it or continue setting up the Mac.
+- **Onboarding at first login.** Wallpaper, Dock, default apps, and steps
+  that open an app or a URL for the user to sign in.
+- **Settings as a custom configuration.** The settings profile uses the
+  managed-preferences format that Apple Business accepts. Both profiles in
+  `Deploy/` are ready to upload, and `onboardd validate-config --path` checks
+  a `.mobileconfig` directly.
+- **No separate background-items profile.** The login and background items
+  are approved on the package record, with the prefix
+  `be.jordythery.applebusinessonboard`.
+- **Waiting for the settings is expected.** The package arrives a few seconds
+  before the settings profile; the window shows that it is waiting until the
+  profile is there.
+- **MDM log tab.** The log panel (⌘L) shows the device-management entries
+  from the system log alongside the app, Installomator and installer logs.
+- **Status on the Mac.** `onboardd status` and `onboardd status --json`
+  report both stages.
 
-- `reset --device` and `reset --user` now record the reset, with the time, in
-  `onboard.log`, so a provisioning run that follows a reset shows its cause.
-
-## 1.3.0 — 2026-12-08
-
-### Added
-
-- German (`de`), Spanish (`es`) and Italian (`it`) for the app's own text,
-  the demo scenarios and the example profiles. Apple Business Onboard now follows the
-  Mac's language in English, Dutch, French, German, Swedish, Spanish and
-  Italian.
-
-### Fixed
-
-- The Dock step's result now uses the singular form for one app in French and
-  Swedish ("1 ignoré" instead of "1 ignorés").
-
-## 1.2.1 — 2026-12-01
-
-### Fixed
-
-- The provisioning window did not appear when the first attempt to open it
-  into Setup Assistant failed, as seen on macOS 26.7. The daemon treated the
-  attempt as successful and used up its relaunches within seconds. It now
-  keeps trying every two seconds for as long as provisioning runs, and
-  records the reason in `onboard.log`. Reported by
-  [@peterwreiber](https://github.com/peterwreiber) (#3).
-
-## 1.2.0 — 2026-11-18
-
-### Added
-
-- `existingMacs`: for rolling out to Macs already in use. A Mac set up at
-  least `setupOlderThanHours` (default 24) before the first run is marked
-  complete without running either stage or showing anything, and reports
-  `provisioning: skipped (existing Mac)`. Contributed by
-  [@peterwreiber](https://github.com/peterwreiber).
-
-## 1.1.0 — 2026-11-16
-
-### Added
-
-- Swedish (`sv`) for the app's own text, the demo scenarios and the example
-  profiles. Contributed by [@peterwreiber](https://github.com/peterwreiber).
-
-### Fixed
-
-- Localized profile strings now match language keys case-insensitively and
-  with `_` or `-` (`sv_SE`, `sv-SE`, `SV`), try script subtags before the bare
-  language (`zh-Hans-CN` → `zh-Hans`), and fall back to another region of the
-  same language and script (`sv` → `sv-SE`) before English.
-- A `status:` line arriving just after an item finished could be shown on the
-  next item.
-- Upgrades and `uninstall.sh` left the login agent running in Setup
-  Assistant's `_mbsetupuser` session.
-
-## 1.0.2 — 2026-10-05
-
-### Fixed
-
-- A **Try again** started shortly after a run finished could be terminated
-  mid-item when the daemon exited.
-- Scripts writing more than 64 KB to stderr hung until their timeout.
-- A timeout left the script's child processes running.
-- Items interrupted mid-run (daemon killed, Mac restarted) were retried
-  indefinitely; they now count toward the three-attempt limit.
-- A corrupt state file was read as empty, which could re-provision a finished
-  Mac. It is now moved aside as `<name>.corrupt` and logged.
-- Log rotation settings were ignored on the first run.
-- The Setup Assistant click blocker covered only the primary display.
-- Upgrades and `uninstall.sh` left the login agent running in background user
-  sessions.
-- `onboardd reset --user` deleted a file that is never written, so it never
-  reset anything. It now removes the user's `user.json`, the file `status`
-  reads.
-- With `windowPosition: focus`, the backdrop kept showing the previous
-  wallpaper after the wallpaper step until the Dock restarted.
-
-### Changed
-
-- `script` items with a `path` are verified through an open file descriptor and
-  run from a root-only copy. `$0` is the copy's path.
-- Installomator options may not contain unquoted spaces. Quote values that need
-  them: `LOGO="/Library/Application Support/logo.png"`.
-- Release builds refuse XPC connections when the running binary has no Team ID.
-- Onboarding helpers run only from the app bundle.
-- `reset --user` rejects names containing path separators.
-
-## 1.0.1 — 2026-09-29
-
-First public release.
-
-- **Provisioning** during Setup Assistant: Installomator labels, scripts,
-  waits and device naming, shown in a full-screen window.
-- **Onboarding** at first login: wallpaper, Dock, default apps,
-  open-and-sign-in steps, and demotion to a standard account.
-- `dryRun` renders a complete run without changing the Mac.
-- `--demo provisioning` and `--demo onboarding` run without a profile.
-- Step status is re-derived from the system on every launch.
-- Intune custom attribute reporting both stages.
-- Unknown profile keys are reported as errors.
-- English, Dutch and French.
-- Log panel (⌘L) with export.
+Limits: a device Blueprint is required, the package must be hosted on an
+https server (a GitHub release asset works), the user stays an administrator,
+and status is only available on the Mac.
