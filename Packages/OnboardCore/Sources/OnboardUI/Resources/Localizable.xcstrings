@@ -511,7 +511,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Füge die empfohlenen Apps zu deinem Dock hinzu."
           }
         },
@@ -523,7 +523,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Añade las apps recomendadas al Dock."
           }
         },
@@ -535,7 +535,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Aggiungi le app consigliate al Dock."
           }
         },
@@ -559,7 +559,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "App-Installation"
           }
         },
@@ -571,7 +571,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Instalación de app"
           }
         },
@@ -583,7 +583,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Installazione app"
           }
         },
@@ -655,7 +655,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Dein Mac wird geprüft"
           }
         },
@@ -667,7 +667,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Comprobando tu Mac"
           }
         },
@@ -679,7 +679,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Verifica del Mac"
           }
         },
@@ -751,7 +751,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Wähle die Apps, die deine Links und Dateien öffnen."
           }
         },
@@ -763,7 +763,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Elige las apps que abren tus enlaces y archivos."
           }
         },
@@ -775,7 +775,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Scegli le app che aprono i tuoi link e file."
           }
         },
@@ -895,7 +895,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Konfiguration"
           }
         },
@@ -907,7 +907,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Configuración"
           }
         },
@@ -919,7 +919,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Configurazione"
           }
         },
@@ -1375,7 +1375,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Standard-Apps"
           }
         },
@@ -1387,7 +1387,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apps predeterminadas"
           }
         },
@@ -1399,7 +1399,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "App predefinite"
           }
         },
@@ -1423,7 +1423,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Dock"
           }
         },
@@ -1435,7 +1435,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Dock"
           }
         },
@@ -1447,7 +1447,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Dock"
           }
         },
@@ -2329,7 +2329,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Vorbereitung"
           }
         },
@@ -2341,7 +2341,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Preparando"
           }
         },
@@ -2353,7 +2353,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Preparazione"
           }
         },
@@ -2425,7 +2425,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Informationen"
           }
         },
@@ -2437,7 +2437,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Información"
           }
         },
@@ -2449,7 +2449,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Informazioni"
           }
         },
@@ -3097,7 +3097,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "%@ öffnen"
           }
         },
@@ -3109,7 +3109,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abrir %@"
           }
         },
@@ -3121,7 +3121,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri %@"
           }
         },
@@ -3145,7 +3145,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Öffne %@ und melde dich an."
           }
         },
@@ -3157,7 +3157,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abre %@ e inicia sesión."
           }
         },
@@ -3169,7 +3169,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri %@ ed esegui l’accesso."
           }
         },
@@ -3193,7 +3193,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "App öffnen"
           }
         },
@@ -3205,7 +3205,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abrir app"
           }
         },
@@ -3217,7 +3217,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri app"
           }
         },
@@ -3241,7 +3241,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Öffne die App und melde dich an."
           }
         },
@@ -3253,7 +3253,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abre la app e inicia sesión."
           }
         },
@@ -3265,7 +3265,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri l’app ed esegui l’accesso."
           }
         },
@@ -3289,7 +3289,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Öffne die Website und melde dich an."
           }
         },
@@ -3301,7 +3301,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abre el sitio web e inicia sesión."
           }
         },
@@ -3313,7 +3313,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri il sito web ed esegui l’accesso."
           }
         },
@@ -3337,7 +3337,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Website öffnen"
           }
         },
@@ -3349,7 +3349,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Abrir sitio web"
           }
         },
@@ -3361,7 +3361,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Apri sito web"
           }
         },
@@ -3721,7 +3721,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Lege das Bild für deinen Schreibtisch fest."
           }
         },
@@ -3733,7 +3733,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Configura la imagen del escritorio."
           }
         },
@@ -3745,7 +3745,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Imposta l’immagine della scrivania."
           }
         },
@@ -4057,7 +4057,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Schritt %lld"
           }
         },
@@ -4069,7 +4069,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Paso %lld"
           }
         },
@@ -4081,7 +4081,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Passaggio %lld"
           }
         },
@@ -4777,7 +4777,7 @@
       "localizations" : {
         "de" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Hintergrundbild"
           }
         },
@@ -4789,7 +4789,7 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Fondo de pantalla"
           }
         },
@@ -4801,7 +4801,7 @@
         },
         "it" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "machine_translated",
             "value" : "Sfondo"
           }
         },
