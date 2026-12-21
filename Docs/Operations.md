@@ -96,7 +96,8 @@ provisioning: skipped (existing Mac) · onboarding: complete (jordy)
 Press **⌘L** in the app for the log panel. It has tabs for Apple Business
 Onboard, Installomator, the macOS installer and **MDM**, and **Export…** copies
 them to `/Users/Shared`. During Setup Assistant it is the only way to view
-logs.
+logs. There the export does not open Finder; the panel shows the folder's
+name instead, and links in the help message are not opened.
 
 The MDM tab shows the last hour of device-management entries from the
 unified log (the `mdmclient` process and the `com.apple.ManagedClient`

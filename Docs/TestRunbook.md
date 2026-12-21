@@ -77,9 +77,9 @@ During Setup Assistant:
 
 | Keys | Action |
 |---|---|
-| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/AppleBusinessOnboardLogs-<timestamp>`. |
+| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/AppleBusinessOnboardLogs-<timestamp>` and shows the folder name; Finder does not open. |
 | ⌃⌥⌘Q | Quit the window. Provisioning continues. |
-| Space | Serial number barcode. |
+| Space | Serial number barcode. With Keyboard navigation on, Space presses the focused button instead. |
 | ⌃⌥⌘T | Root Terminal (macOS), if the window cannot be quit. |
 
 If the window keeps showing "Waiting for the configuration profile…" for more
