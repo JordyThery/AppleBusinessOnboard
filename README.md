@@ -58,8 +58,10 @@ Download `AppleBusinessOnboard-<version>.pkg` from the
 [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
 In a device Blueprint, add:
 
-1. A **custom configuration** with the settings profile
-   (`Deploy/be.jordythery.applebusinessonboard.mobileconfig`, or your own).
+1. A **custom configuration** with your settings profile. Start from
+   `Deploy/be.jordythery.applebusinessonboard.plist` and edit it first: as
+   shipped it installs four example apps, replaces the Dock and has placeholder
+   organization values. See [Deploy/](Deploy/README.md).
 2. The package under **macOS Packages**: the release's package link as the
    https URL, the SHA-256 hash from the release notes, and the bundle
    identifier `be.jordythery.applebusinessonboard`. On the package record,
@@ -92,7 +94,7 @@ state and logs are kept.
 | [`Docs/Onboarding-Behavior.md`](Docs/Onboarding-Behavior.md) | How each onboarding step is evaluated and applied |
 | [`Docs/SetupAssistant-Findings.md`](Docs/SetupAssistant-Findings.md) | How Apple Business delivers the package and how the window behaves over Setup Assistant |
 | [`Docs/TestRunbook.md`](Docs/TestRunbook.md) | Building, signing and testing a release on hardware |
-| [`Deploy/`](Deploy/) | Settings profiles, ready to upload |
+| [`Deploy/`](Deploy/) | A starter settings profile to edit, and an example with every key |
 | [`ROADMAP.md`](ROADMAP.md) | What's planned next |
 
 ## Trying it

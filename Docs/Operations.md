@@ -16,9 +16,10 @@
 Everything goes into one **device Blueprint**. Add the Mac to the Blueprint by
 serial number.
 
-1. **Settings profile** (required). A **custom configuration** with
-   `be.jordythery.applebusinessonboard.mobileconfig` or your own profile. It
-   must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
+1. **Settings profile** (required). A **custom configuration** with your own
+   profile, made from the starter in `Deploy/` after you edit it: as shipped,
+   the starter installs four example apps, replaces the Dock and has
+   placeholder organization values. It must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
    Apple Business accepts no other. See
    [Wrap as a profile](GettingStarted.md#wrap-as-a-profile).
 2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
