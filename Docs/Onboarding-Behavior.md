@@ -18,8 +18,10 @@ URL and hash itself.
 
 ## Status
 
-Each step's status is evaluated from the system at every launch, so a change
-the user reverts makes the step incomplete again.
+At every launch, `wallpaper`, `defaultApps` and `open` with `validatePath`
+are measured on the Mac again, so a change the user reverts makes the step
+incomplete again. `message`, `dock` and a `manual` `open` step stay done once
+done.
 
 | Step | Complete when |
 |---|---|
@@ -52,8 +54,17 @@ is downloaded by the daemon, verified against `sha256` if set, and stored
 root-owned with mode 0644; a failed download fails the step. The file is then
 applied with desktoppr.
 
-**`dock`.** Waits up to `waitForItemsTimeout` for listed apps to be installed,
-showing the apps it waits for and the time left.
+**`dock`.** Waits up to `waitForItemsTimeout` for listed apps to be installed.
+It shows the apps it waits for and the time left. **Don't Wait**, or
+Continue, ends the wait, and the Dock is set up with the apps that are
+installed. On the Dock's card, Continue also moves on to the next step.
+
+While a step runs, the other unfinished steps say which step they wait for.
+While the Dock waits, they also offer **Don't Wait**. Pressing Don't Wait or
+Continue on one of them ends the Dock's wait, and the user stays on that
+step. A message step opened this way completes once the Dock is set up.
+A step that is already done shows neither.
+
 `replace` removes all items first. Each item is added with dockutil; items not
 on the Mac, or already in the Dock, are skipped. The Dock restarts once, at
 the end. The step fails if any add fails, but all items are attempted.

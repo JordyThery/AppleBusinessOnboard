@@ -77,9 +77,9 @@ During Setup Assistant:
 
 | Keys | Action |
 |---|---|
-| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/AppleBusinessOnboardLogs-<timestamp>`. |
+| ⌘L | Log panel. **Export…** writes all logs to `/Users/Shared/AppleBusinessOnboardLogs-<timestamp>` and shows the folder name; Finder does not open. |
 | ⌃⌥⌘Q | Quit the window. Provisioning continues. |
-| Space | Serial number barcode. |
+| Space | Serial number barcode. With Keyboard navigation on, Space presses the focused button instead. |
 | ⌃⌥⌘T | Root Terminal (macOS), if the window cannot be quit. |
 
 If the window keeps showing "Waiting for the configuration profile…" for more
@@ -105,8 +105,18 @@ log show --last boot --style compact \
     > ~/Desktop/onboard/mdm.log
 ```
 
-Session and window events are only in the unified log. `mdm.log` shows when
-Apple Business delivered the profiles and the package.
+Session and window events are only in the unified log, and so are the
+guide's own lines: the `onboarding …` lines, "daemon not answering" and the
+dry-run completion line. `onboard.log` is written by the background service
+only. `mdm.log` shows when Apple Business delivered the profiles and the
+package. To find the guide's lines (run this from an administrator account;
+a standard user can't read these entries):
+
+```sh
+log show --last 1d --info \
+    --predicate 'subsystem == "be.jordythery.applebusinessonboard" AND category == "app"' \
+    | grep onboarding
+```
 
 ## Re-running
 

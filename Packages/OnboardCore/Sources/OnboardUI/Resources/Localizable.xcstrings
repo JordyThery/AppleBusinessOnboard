@@ -632,7 +632,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Verifico questo Mac…"
+            "value" : "Verifica di questo Mac in corso…"
           }
         },
         "nl" : {
@@ -644,7 +644,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kontrollerar din Mac…"
+            "value" : "Kontrollerar den här datorn…"
           }
         }
       }
@@ -1112,7 +1112,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Mi connetto al servizio di onboarding…"
+            "value" : "Connessione al servizio di onboarding…"
           }
         },
         "nl" : {
@@ -1269,6 +1269,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Det gick inte att skriva loggarna till /Users/Shared."
+          }
+        }
+      }
+    },
+    "Couldn't reach %@. Check the network connection." : {
+      "comment" : "Shown under the headline when setup cannot start because required addresses could not be reached. The variable is a list of host names, such as dl.google.com.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ ist nicht erreichbar. Prüfe die Netzwerkverbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't reach %@. Check the network connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se ha podido conectar con %@. Comprueba la conexión de red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre %@. Vérifiez la connexion réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Impossibile raggiungere %@. Controlla la connessione di rete."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan %@ niet bereiken. Controleer de netwerkverbinding."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att nå %@. Kontrollera nätverksanslutningen."
           }
         }
       }
@@ -1461,6 +1509,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dock"
+          }
+        }
+      }
+    },
+    "Don't Wait" : {
+      "comment" : "Link next to the countdown while the Dock step waits for apps that are still being installed. Sets up the Dock now, without the missing apps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Nicht warten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't Wait"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No esperar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas attendre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Non aspettare"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet wachten"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vänta inte"
           }
         }
       }
@@ -2126,7 +2222,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Testkörning – ingenting ändras på din Mac."
+            "value" : "Testkörning – ingenting ändras på den här datorn."
           }
         }
       }
@@ -2563,6 +2659,54 @@
         }
       }
     },
+    "Apple Business Onboard's background service didn't answer. Try again." : {
+      "comment" : "Shown under a failed step when the app's background service did not answer in time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Der Hintergrunddienst von Apple Business Onboard hat nicht geantwortet. Versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Business Onboard's background service didn't answer. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "El servicio en segundo plano de Apple Business Onboard no ha respondido. Vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service d’arrière-plan d’Apple Business Onboard n’a pas répondu. Réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Il servizio in background di Apple Business Onboard non ha risposto. Riprova."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De achtergronddienst van Apple Business Onboard reageerde niet. Probeer het opnieuw."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Business Onboards bakgrundstjänst svarade inte. Försök igen."
+          }
+        }
+      }
+    },
     "Keep current" : {
       "comment" : "Button that leaves the setting as the user already has it.",
       "extractionState" : "manual",
@@ -2666,7 +2810,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "Speicher"
+            "value" : "Arbeitsspeicher"
           }
         },
         "en" : {
@@ -3848,13 +3992,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installatie kan niet starten op deze Mac"
+            "value" : "Deze Mac kan niet ingesteld worden"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konfigurationen kan inte starta på din Mac"
+            "value" : "Konfigurationen kan inte starta på den här datorn"
           }
         }
       }
@@ -3896,7 +4040,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Installatie voltooid met problemen"
+            "value" : "Instellen voltooid, met problemen"
           }
         },
         "sv" : {
@@ -4238,7 +4382,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apparna för det här steget är inte installerade på din Mac."
+            "value" : "Apparna för det här steget är inte installerade på den här datorn."
           }
         }
       }
@@ -4627,6 +4771,54 @@
         }
       }
     },
+    "Waiting for “%@” to finish." : {
+      "comment" : "Shown on a step the user opened while another step is still running. The variable is that step's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Warten, bis „%@“ fertig ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for “%@” to finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Esperando a que termine «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la fin de « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "In attesa che «%@» finisca."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachten tot “%@” klaar is."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på att ”%@” ska bli klart."
+          }
+        }
+      }
+    },
     "Waiting for %@… %@" : {
       "comment" : "The time left is a countdown, like \"4:30\".",
       "isCommentAutoGenerated" : true,
@@ -4815,6 +5007,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrivbordsbild"
+          }
+        }
+      }
+    },
+    "Wallpaper %lld of %lld" : {
+      "comment" : "VoiceOver label of a wallpaper thumbnail in the onboarding guide. The first number is the thumbnail's position, the second how many there are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hintergrundbild %1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallpaper %lld of %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fondo de pantalla %1$lld de %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Fond d’écran %1$lld sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sfondo %1$lld di %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bureaubladachtergrond %1$lld van %2$lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Skrivbordsbild %1$lld av %2$lld"
           }
         }
       }

@@ -130,6 +130,16 @@ public struct ProvisioningDisplay: Equatable, Sendable {
             self.supportURL = supportURL
             self.help = help
         }
+
+        /// `supportURL` as text to read or copy, without "https://": shown,
+        /// never opened, so nothing launches a browser over Setup Assistant.
+        public var supportAddress: String? {
+            guard let supportURL, let host = supportURL.host() else { return nil }
+            var address = host + supportURL.path(percentEncoded: false)
+            if let query = supportURL.query() { address += "?" + query }
+            while address.hasSuffix("/") { address.removeLast() }
+            return address
+        }
     }
 
     public let phase: Phase
@@ -150,6 +160,9 @@ public struct ProvisioningDisplay: Equatable, Sendable {
     public let ineligible: Bool
     /// The profile was read. Without one, a retry has nothing to run.
     public let hasConfiguration: Bool
+    /// After a preflight failure: the required addresses that could not be
+    /// reached.
+    public let unreachableURLs: [String]
     /// Nothing has changed for longer than the run can take: see
     /// `ProvisioningWatchdog`. Set by the view model.
     public private(set) var isStalled = false
@@ -172,7 +185,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         startedAt: Date? = nil,
         retriesExhausted: Bool = false,
         ineligible: Bool = false,
-        hasConfiguration: Bool = true
+        hasConfiguration: Bool = true,
+        unreachableURLs: [String] = []
     ) {
         self.phase = phase
         self.header = header
@@ -185,6 +199,14 @@ public struct ProvisioningDisplay: Equatable, Sendable {
         self.retriesExhausted = retriesExhausted
         self.ineligible = ineligible
         self.hasConfiguration = hasConfiguration
+        self.unreachableURLs = unreachableURLs
+    }
+
+    /// Why setup cannot start, as host names: shown under the headline
+    /// after a preflight failure. Empty otherwise.
+    public var unreachableHosts: [String] {
+        guard phase == .preflightFailed else { return [] }
+        return unreachableURLs.map { URL(string: $0)?.host() ?? $0 }
     }
 
     // MARK: - Derived
@@ -352,7 +374,8 @@ public struct ProvisioningDisplay: Equatable, Sendable {
             startedAt: snapshot?.startedAt,
             retriesExhausted: snapshot?.retriesExhausted ?? false,
             ineligible: snapshot?.ineligible ?? false,
-            hasConfiguration: configuration != nil
+            hasConfiguration: configuration != nil,
+            unreachableURLs: snapshot?.unreachableURLs ?? []
         )
     }
 

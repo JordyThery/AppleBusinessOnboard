@@ -118,7 +118,8 @@ public enum WallpaperLocation {
     )
 
     /// Local path for a source. Downloads are named by URL hash prefix and
-    /// file name, so names cannot collide.
+    /// file name, so names cannot collide. Root writes the file, so the
+    /// name keeps only letters, digits, '.', '_' and '-' from the URL.
     public static func destination(
         for source: OnboardingItem.Source,
         in directory: URL = sharedDirectory
@@ -129,8 +130,17 @@ public enum WallpaperLocation {
         case .remote(let url):
             let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
             let prefix = digest.map { String(format: "%02x", $0) }.joined().prefix(8)
-            return directory.appending(path: "\(prefix)-\(url.lastPathComponent)")
+            return directory.appending(path: "\(prefix)-\(safeFileName(url.lastPathComponent))")
         }
+    }
+
+    /// Other characters become "_"; an empty or bare "/" name becomes
+    /// "wallpaper". Ordinary names are unchanged.
+    static func safeFileName(_ name: String) -> String {
+        guard name != "/", !name.isEmpty else { return "wallpaper" }
+        let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        let safe = String(name.prefix(100).map { allowed.contains($0) ? $0 : "_" })
+        return safe
     }
 }
 
@@ -193,10 +203,37 @@ public enum OnboardingDerivation {
         }
     }
 
+    /// Step types whose "done" comes from measuring the system, so it can
+    /// replace a failed record: the current wallpaper as reported by
+    /// desktoppr (wallpaper), and the file of an `open` step with
+    /// `validatePath`. Not dock, message or a manual open
+    /// step (their status comes from the record), and not defaultApps,
+    /// which counts a target with no installed candidate as done without
+    /// measuring it.
+    public static func measuresResultReliably(_ item: OnboardingItem) -> Bool {
+        guard item.enabled else { return false }
+        switch item.kind {
+        case .wallpaper: return true
+        case .open(_, .validatePath): return item.validatePath != nil
+        case .open(_, .manual), .message, .dock, .defaultApps: return false
+        }
+    }
+
     private static func recordBased(_ record: ItemRecord?) -> StepStatus {
         switch record?.outcome {
         case .success, .skipped: .completed
         default: .suggested
+        }
+    }
+}
+
+extension OnboardingItem {
+    /// The step asks the daemon to do part of its work (a wallpaper
+    /// download).
+    public var usesRootService: Bool {
+        switch kind {
+        case .wallpaper: true
+        case .message, .dock, .defaultApps, .open: false
         }
     }
 }

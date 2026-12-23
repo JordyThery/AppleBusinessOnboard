@@ -93,6 +93,15 @@ public struct ProvisioningView: View {
                 subline
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                // Why preflight failed, so the user and support know.
+                if !display.unreachableHosts.isEmpty {
+                    Text(ProvisioningStrings.unreachable(
+                        display.unreachableHosts.formatted(.list(type: .and))
+                    ))
+                    .font(.subheadline)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             Spacer(minLength: 12)
@@ -294,6 +303,15 @@ public struct ProvisioningView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
+                // Plain, selectable text: never a link (see supportAddress).
+                if let address = display.header.supportAddress {
+                    Text(verbatim: address)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
             }
 
             if display.isStalled, presentation == .kiosk {
@@ -370,8 +388,9 @@ public struct ProvisioningView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .help(ProvisioningStrings.helpButton)
+                .accessibilityLabel(Text(ProvisioningStrings.helpButton))
                 .popover(isPresented: $showsHelp, arrowEdge: .bottom) {
-                    HelpPopover(help: help)
+                    HelpPopover(help: help, opensLinks: presentation != .kiosk)
                 }
             }
         }

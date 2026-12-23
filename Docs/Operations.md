@@ -9,7 +9,7 @@
 | `/Library/LaunchAgents/be.jordythery.applebusinessonboard.agent.plist` | Agent; runs onboarding at login |
 | `/Library/Application Support/AppleBusinessOnboard/` | Device state and downloaded wallpapers |
 | `~/Library/Application Support/AppleBusinessOnboard/state/user.json` | Onboarding state per user |
-| `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` |
+| `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` and their rotated archives (`.1`, `.2`, …); `onboardd.stdout.log`, `onboardd.stderr.log` |
 
 ## Deploying in Apple Business
 
@@ -24,7 +24,7 @@ serial number.
 2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
    **macOS Packages**:
    - **URL**: the https link of the package on the
-     [release page](https://github.com/JordyThery/AppleBusinessOnboard/releases).
+     [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
      Apple Business does not host the package; it downloads it from this URL.
      A GitHub release asset works.
    - **SHA-256 hash**: from the release notes.
@@ -60,7 +60,8 @@ keeps the user there.
   available on the Mac.
 - Not yet tested on hardware: the end of the ten-minute wait for the
   settings profile, fast user switching while the provisioning window is
-  shown, and settings with only an `onboarding` dictionary. Pilot on a few
+  shown, a restart sent from Apple Business while the window is over Setup
+  Assistant, and settings with only an `onboarding` dictionary. Pilot on a few
   Macs before deploying to all of them.
 - Script items in the settings run as root. The settings are read only from
   managed preferences, and the app and the daemon verify each other's code
@@ -96,7 +97,8 @@ provisioning: skipped (existing Mac) · onboarding: complete (jordy)
 Press **⌘L** in the app for the log panel. It has tabs for Apple Business
 Onboard, Installomator, the macOS installer and **MDM**, and **Export…** copies
 them to `/Users/Shared`. During Setup Assistant it is the only way to view
-logs.
+logs. There the export does not open Finder; the panel shows the folder's
+name instead, and links in the help message are not opened.
 
 The MDM tab shows the last hour of device-management entries from the
 unified log (the `mdmclient` process and the `com.apple.ManagedClient`
@@ -104,12 +106,25 @@ subsystem): enrollment, the profiles and the package arriving. It refreshes
 every ten seconds. The export saves the same entries, plus those of the
 `profiles` command, as `mdm-unified-log.txt`.
 
-Script output is logged line by line, prefixed with the item id:
+Script output is logged line by line in `onboard.log`, prefixed with the
+item id. Every user on the Mac can read it, so scripts must not print
+secrets:
 
 ```
 item rosetta: starting (attempt 1)
 [rosetta] status: Rosetta 2 already installed
 item rosetta: success
+```
+
+`onboard.log` is written by the background service only. The app's own lines,
+such as the guide's `onboarding …` lines, "daemon not answering" and window
+events, are in the unified log. From an administrator account (a standard
+user can't read these entries):
+
+```sh
+log show --last 1d --info \
+    --predicate 'subsystem == "be.jordythery.applebusinessonboard" AND category == "app"' \
+    | grep onboarding
 ```
 
 ## Running again

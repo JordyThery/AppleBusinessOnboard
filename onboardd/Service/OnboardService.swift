@@ -57,7 +57,7 @@ nonisolated final class OnboardService: NSObject, OnboardServiceProtocol, @unche
     }
 
     /// Created per call, because the configuration can change between calls.
-    /// Item ids and the console user are resolved by the daemon, not the caller.
+    /// Item ids are resolved by the daemon, not the caller.
     private var rootOperations: OnboardingRootOperations {
         OnboardingRootOperations(loadConfiguration: { try ConfigLoader.load() })
     }

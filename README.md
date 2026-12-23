@@ -7,7 +7,7 @@
 *Profile-driven enrollment for Macs managed by the built-in device management
 in Apple Business.*
 
-[![Latest release](https://img.shields.io/github/v/release/JordyThery/AppleBusinessOnboard?include_prereleases&label=release)](https://github.com/JordyThery/AppleBusinessOnboard/releases)
+[![Latest release](https://img.shields.io/github/v/release/JordyThery/AppleBusinessOnboard?label=release)](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/JordyThery/AppleBusinessOnboard/total)](https://github.com/JordyThery/AppleBusinessOnboard/releases)
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -46,12 +46,16 @@ done.
 
 - macOS 15 or later, on Apple silicon or Intel.
 - Apple Business with its built-in device management, and the Mac enrolled
-  through Automated Device Enrollment.
+  through Automated Device Enrollment for the provisioning window over Setup
+  Assistant. Without it, provisioning runs in the background without a
+  window; with `requireADE` set, neither stage runs.
 - A **device Blueprint** with the Mac added to it by serial number.
 - An https location for the package. A GitHub release asset works.
 
 ## Installation
 
+Download `AppleBusinessOnboard-<version>.pkg` from the
+[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
 In a device Blueprint, add:
 
 1. A **custom configuration** with the settings profile
@@ -93,7 +97,8 @@ state and logs are kept.
 
 ## Trying it
 
-Both stages run without settings or a daemon, against an in-memory Mac:
+Both stages run without settings or a daemon, against an in-memory Mac. The
+provisioning demo loads one icon from `upload.wikimedia.org`:
 
 ```sh
 open -a "Apple Business Onboard.app" --args --demo provisioning
@@ -106,7 +111,9 @@ Apple Business Onboard contacts only:
 
 - the download hosts of the apps your Installomator labels install (the
   example's `rosetta2` label uses Apple's software update service);
-- the `logo`, icon and wallpaper URLs in your settings;
+- the `logo`, icon, wallpaper and `onboarding.background` URLs in your
+  settings (the starter profile loads its app icons from
+  `appinstallers-packages.services.jamfcloud.com`);
 - the hosts in `network.requiredURLs` and `network.warnURLs`;
 - whatever your own script items download.
 
