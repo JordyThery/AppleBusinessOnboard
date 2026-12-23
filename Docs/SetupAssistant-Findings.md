@@ -82,8 +82,12 @@ Observed in two test enrollments in December 2026:
 
 ## Logs
 
-- Installomator writes progress to `/var/log/Installomator.log`, not to its
-  standard output after the start banner; the log panel reads that file.
+- Installomator writes each line to both its standard output and
+  `/var/log/Installomator.log`. The daemon copies the standard output to
+  `onboard-installomator.log`, and the log panel reads
+  `/var/log/Installomator.log`. With the default `LOGGING=REQ`, both get only
+  a few lines, such as the start, the result and the exit code; set
+  `LOGGING=INFO` in an item's `options` for more.
 - MDM activity (`mdmclient`, `com.apple.ManagedClient`) is only in the
   unified log. The log panel's MDM tab shows the last hour of it, and the
   export saves it, with the `profiles` command's entries, as

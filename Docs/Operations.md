@@ -9,7 +9,7 @@
 | `/Library/LaunchAgents/be.jordythery.applebusinessonboard.agent.plist` | Agent; runs onboarding at login |
 | `/Library/Application Support/AppleBusinessOnboard/` | Device state and downloaded wallpapers |
 | `~/Library/Application Support/AppleBusinessOnboard/state/user.json` | Onboarding state per user |
-| `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` |
+| `/var/log/AppleBusinessOnboard/` | `onboard.log`, `onboard-installomator.log` and their rotated archives (`.1`, `.2`, …); `onboardd.stdout.log`, `onboardd.stderr.log` |
 
 ## Deploying in Apple Business
 
@@ -106,7 +106,9 @@ subsystem): enrollment, the profiles and the package arriving. It refreshes
 every ten seconds. The export saves the same entries, plus those of the
 `profiles` command, as `mdm-unified-log.txt`.
 
-Script output is logged line by line, prefixed with the item id:
+Script output is logged line by line in `onboard.log`, prefixed with the
+item id. Every user on the Mac can read it, so scripts must not print
+secrets:
 
 ```
 item rosetta: starting (attempt 1)

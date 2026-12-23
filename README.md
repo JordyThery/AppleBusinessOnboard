@@ -46,7 +46,9 @@ done.
 
 - macOS 15 or later, on Apple silicon or Intel.
 - Apple Business with its built-in device management, and the Mac enrolled
-  through Automated Device Enrollment.
+  through Automated Device Enrollment for the provisioning window over Setup
+  Assistant. Without it, provisioning runs in the background without a
+  window; with `requireADE` set, neither stage runs.
 - A **device Blueprint** with the Mac added to it by serial number.
 - An https location for the package. A GitHub release asset works.
 
@@ -95,7 +97,8 @@ state and logs are kept.
 
 ## Trying it
 
-Both stages run without settings or a daemon, against an in-memory Mac:
+Both stages run without settings or a daemon, against an in-memory Mac. The
+provisioning demo loads one icon from `upload.wikimedia.org`:
 
 ```sh
 open -a "Apple Business Onboard.app" --args --demo provisioning
@@ -108,7 +111,9 @@ Apple Business Onboard contacts only:
 
 - the download hosts of the apps your Installomator labels install (the
   example's `rosetta2` label uses Apple's software update service);
-- the `logo`, icon and wallpaper URLs in your settings;
+- the `logo`, icon, wallpaper and `onboarding.background` URLs in your
+  settings (the starter profile loads its app icons from
+  `appinstallers-packages.services.jamfcloud.com`);
 - the hosts in `network.requiredURLs` and `network.warnURLs`;
 - whatever your own script items download.
 

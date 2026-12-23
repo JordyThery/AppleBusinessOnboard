@@ -24,21 +24,12 @@ Later:
 - **No hot-linked logos:** the starter profile loads its app icons from
   Jamf's app catalog and `--demo` loads one from Wikimedia; use icons that
   come with the app, or SF Symbols, instead.
-- **Script output in the logs:** the logs are readable by every user on the
-  Mac and contain all script output; say in the documentation that scripts
-  must not print secrets.
 - **Kiosk mode only for Setup Assistant:** `--mode setup-assistant` can be
   started by any user and shows a window that cannot be quit (⌃⌥⌘Q still
   works); start it only for `_mbsetupuser`.
 - **Clean log lines from the app:** item ids that the app reports with
   Continue anyway are written to `onboard.log` as received; strip line
   breaks.
-- **Unit tests for the daemon's own code:** `DaemonCoordinator` has none
-  today. Start with the Retry run claim (two Retry requests at the same
-  moment start one run), then the stop on an unreadable `device.json` and
-  the expired configuration wait over Setup Assistant.
-- **Signing as a separate step:** `build-pkg.sh` signs and notarizes when the
-  variables are set; make that an explicit, separate step.
 - **A log file for the app:** the guide's lines (`onboarding …`, "daemon not
   answering", the dry-run completion line) are only in the unified log,
   which a standard user can't read with `log show`. Let the app write its own
@@ -51,3 +42,12 @@ Maybe later:
   ahead with the apps already installed, the rest of the guide stays usable,
   and the completion marker waits until that step ends. Required steps would
   still hold the guide.
+
+Maintenance:
+
+- **Unit tests for the daemon's own code:** `DaemonCoordinator` has none
+  today. Start with the Retry run claim (two Retry requests at the same
+  moment start one run), then the stop on an unreadable `device.json` and
+  the expired configuration wait over Setup Assistant.
+- **Signing as a separate step:** `build-pkg.sh` signs and notarizes when the
+  variables are set; make that an explicit, separate step.

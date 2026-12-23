@@ -11,8 +11,10 @@ you give it, such as the package link of a GitHub release.
 ## 1. Run the demo
 
 Download `AppleBusinessOnboard-<version>.pkg` from the
-[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
-install it, then:
+[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
+and install it. Without a settings profile, the app then opens a window that
+waits ten minutes for one. Quit it with **⌘Q**; the demo doesn't need it.
+Then run:
 
 ```sh
 open -a "Apple Business Onboard.app" --args --demo provisioning
@@ -103,9 +105,9 @@ Save as `my-settings.plist`:
 </plist>
 ```
 
-Replace the organization values. `organization.name` is the only required
-key. Unknown keys cause the whole profile to be rejected, so misspellings are
-reported rather than ignored.
+Replace the organization values. Inside `organization`, `name` is required;
+each item needs an `id` and a `kind`. Unknown keys cause the whole profile to
+be rejected, so misspellings are reported rather than ignored.
 
 ### Wrap as a profile
 
@@ -167,8 +169,7 @@ Errors name the exact key:
 
 ```
 configuration invalid:
-  - config.onboarding.items[1].dockStrategie: unknown key — nothing in this
-    build reads it here (misspelled, or from an older schema?)
+  - config.onboarding.items[1].dockStrategie: unknown key — nothing in this build reads it here (misspelled, or from an older schema?)
 ```
 
 The bare `my-settings.plist` can be validated the same way. A file without
@@ -227,18 +228,6 @@ See [`Operations.md`](Operations.md) for the full deployment reference.
 
 ## Troubleshooting
 
-| Symptom | Cause |
-|---|---|
-| No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
-| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, or the Mac is not in the Blueprint. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
-| `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
-| "Configuration invalid" | A misspelled or outdated key; the message gives its path. |
-| Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |
-| Steps succeed but nothing changes | `dryRun` is still set. |
-| `validate-config` warns that nothing is configured | The file has no provisioning and no onboarding items. |
-| A Dock app was not added | It is not installed; missing apps are skipped. |
-| A failed item did not stop provisioning | A failure never stops the other items; a failed `required` item only withholds the completion marker. An item is tried up to three times in total, then offered with **Retry failed items** (over Setup Assistant next to **Continue anyway**, or at the next login). |
-
 `onboardd` isn't on the `PATH`; set it once:
 
 ```sh
@@ -246,6 +235,17 @@ ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onbo
 sudo "$ONBOARDD" status
 sudo cat /var/log/AppleBusinessOnboard/onboard.log
 ```
+
+| Symptom | Cause |
+|---|---|
+| No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
+| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, the Mac is not in the Blueprint, or the settings are invalid (for example a misspelled key). For invalid settings, `onboard.log` gives only the number of errors; `validate-config` names each key. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
+| `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
+| Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |
+| Steps succeed but nothing changes | `dryRun` is still set. |
+| `validate-config` warns that nothing is configured | The file has no provisioning and no onboarding items. |
+| A Dock app was not added | It is not installed; missing apps are skipped. |
+| A failed item did not stop provisioning | A failure never stops the other items; a failed `required` item only withholds the completion marker. An item is tried up to three times in total, then offered with **Retry failed items** (over Setup Assistant next to **Continue anyway**, or at the next login). |
 
 ## Starting over
 
