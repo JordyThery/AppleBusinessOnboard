@@ -9,6 +9,10 @@ Planned:
   the user sees the apps arrive before the guide starts.
   [`Design/provisioning-in-user-session.md`](Design/provisioning-in-user-session.md)
   describes the options.
+- **Invalid settings are shown as invalid:** when the settings profile is
+  there but invalid, the window says so and points to `onboard.log` and
+  `onboardd validate-config`, instead of "Waiting for the configuration
+  profile…". A corrected profile is still picked up by itself.
 
 Not yet checked on a Mac:
 
