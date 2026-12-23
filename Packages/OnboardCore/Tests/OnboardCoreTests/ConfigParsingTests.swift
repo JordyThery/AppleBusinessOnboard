@@ -322,6 +322,25 @@ import Testing
         #expect(typoErrors.contains { $0.path.contains("deviceNameTemplate") })
     }
 
+    /// `mode` has no effect, but profiles that set it stay valid. A value
+    /// other than automatic or interactive is still an error.
+    @Test func modeIsStillAccepted() throws {
+        var root = Self.exampleRoot()
+        root["onboarding"] = ["items": [
+            ["id": "dock", "kind": "dock", "mode": "interactive"] as [String: Any],
+        ]] as [String: Any]
+        let (configuration, errors) = ConfigParser.parse(root)
+        #expect(errors.isEmpty, "\(errors)")
+        #expect(configuration?.onboarding?.items.first?.id == "dock")
+
+        var invalid = Self.exampleRoot()
+        invalid["onboarding"] = ["items": [
+            ["id": "dock", "kind": "dock", "mode": "sometimes"] as [String: Any],
+        ]] as [String: Any]
+        let (_, invalidErrors) = ConfigParser.parse(invalid)
+        #expect(invalidErrors.contains { $0.path.hasSuffix(".mode") })
+    }
+
     /// Removed message keys are reported as unknown.
     @Test func messageStepParsesAndRejectsTheRetiredMediaKeys() throws {
         var root = Self.exampleRoot()

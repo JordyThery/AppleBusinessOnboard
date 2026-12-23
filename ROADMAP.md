@@ -1,5 +1,11 @@
 # Roadmap
 
+At the next release:
+
+- **Operations.md, Running again:** say that `reset --device` removes only
+  the device state and `progress.json`, and keeps the downloaded wallpapers.
+  Add it when the version that does this is released.
+
 Planned:
 
 - **Provisioning in a signed-in user's session.** When a slow download lets

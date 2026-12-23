@@ -190,27 +190,42 @@
 		       validatePath  Must exist after success, or the item fails. -->
 		<key>items</key>
 		<array>
-			<!-- ── installomator (timeout 1800) ──
-			       label    Required.
-			       options  Added after defaultOptions. -->
+			<!-- Rosetta 2 comes from Apple's software update service, not from
+			     Installomator, so it is a script item (keys below). Intel Macs
+			     don't need it. -->
 			<dict>
 				<key>id</key>
 				<string>rosetta</string>
 				<key>kind</key>
-				<string>installomator</string>
-				<key>label</key>
-				<string>rosetta2</string>
+				<string>script</string>
 				<key>title</key>
 				<string>Rosetta 2</string>
 				<key>subtitle</key>
 				<string>Intel app support</string>
 				<key>icon</key>
 				<string>symbol:cpu</string>
+				<key>script</key>
+				<string>#!/bin/zsh
+if [[ "$(/usr/bin/uname -m)" != "arm64" ]]; then
+    echo "status: not needed on this Mac"
+    exit 0
+fi
+if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
+    echo "status: Rosetta 2 already installed"
+    exit 0
+fi
+echo "status: installing Rosetta 2"
+/usr/sbin/softwareupdate --install-rosetta --agree-to-license
+</string>
 				<key>required</key>
 				<false/>
 				<key>timeout</key>
 				<integer>900</integer>
 			</dict>
+
+			<!-- ── installomator (timeout 1800) ──
+			       label    Required.
+			       options  Added after defaultOptions. -->
 
 			<dict>
 				<key>id</key>
@@ -494,8 +509,6 @@ exit 0
 				<string>defaultApps</string>
 				<key>title</key>
 				<string>Default apps</string>
-				<key>mode</key>
-				<string>interactive</string>
 				<key>buttonTitle</key>
 				<string>Set defaults</string>
 				<key>browser</key>

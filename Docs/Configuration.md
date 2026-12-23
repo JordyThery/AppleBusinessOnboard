@@ -415,12 +415,14 @@ loads, also with warnings, and `1` when it doesn't.
 
 `validate-config --path` reads the bare settings `.plist` or the
 `.mobileconfig` you upload to Apple Business, which it unwraps first. It only
-reads a root-owned file that is not group- or world-writable:
+reads a root-owned file that is not group- or world-writable. Copy it into
+root's home folder rather than `/tmp`, where another account could have put a
+symbolic link at that name:
 
 ```sh
 ONBOARDD="/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd"
-sudo install -o root -g wheel -m 644 my-profile.mobileconfig /tmp/check.mobileconfig
-sudo "$ONBOARDD" validate-config --path /tmp/check.mobileconfig
+sudo install -o root -g wheel -m 644 my-profile.mobileconfig /var/root/check.mobileconfig
+sudo "$ONBOARDD" validate-config --path /var/root/check.mobileconfig
 ```
 
 A `.mobileconfig` without a `com.apple.ManagedClient.preferences` payload for

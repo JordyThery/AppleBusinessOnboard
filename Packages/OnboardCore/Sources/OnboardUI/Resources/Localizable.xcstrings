@@ -4387,6 +4387,54 @@
         }
       }
     },
+    "The system log could not be read." : {
+      "comment" : "Shown in the MDM tab when the device-management entries could not be read from the system log. The error from the system follows on its own line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Das Systemprotokoll konnte nicht gelesen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system log could not be read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No se ha podido leer el registro del sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Impossible de lire le journal système."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Impossibile leggere il registro di sistema."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Het systeemlogboek kan niet worden gelezen."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Systemloggen kunde inte läsas."
+          }
+        }
+      }
+    },
     "This log is already summarized" : {
       "comment" : "Tooltip explaining why Summarize is disabled for this log.",
       "extractionState" : "manual",

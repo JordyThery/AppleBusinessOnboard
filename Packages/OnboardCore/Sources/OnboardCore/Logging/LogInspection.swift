@@ -381,22 +381,58 @@ public enum LogInspection {
         )
     }
 
+    /// What the MDM tab shows: the end of the unified log entries, and why
+    /// `log show` did not work, if it did not.
+    public struct UnifiedLogTail: Equatable, Sendable {
+        public var text: String
+        /// The first line of the error when `log show` could not run, exited
+        /// with an error or timed out; nil when it worked. Keeps a failure
+        /// from looking like an hour without activity.
+        public var failure: String?
+
+        public init(text: String, failure: String? = nil) {
+            self.text = text
+            self.failure = failure
+        }
+    }
+
     /// The end of the unified log entries for the MDM tab, like `tail` for
-    /// a file. Empty when there are none or `log` could not run.
+    /// a file, with the reason when `log show` failed.
     public static func unifiedLogTail(
         predicate: String,
         maxBytes: Int = 256_000,
+        timeout: Duration = .seconds(20),
         runner: ProcessRunning = LiveProcessRunner()
-    ) async -> String {
-        guard let result = try? await showUnifiedLog(predicate: predicate, runner: runner) else {
-            return ""
+    ) async -> UnifiedLogTail {
+        let result: ProcessResult
+        do {
+            result = try await showUnifiedLog(predicate: predicate, timeout: timeout, runner: runner)
+        } catch {
+            return UnifiedLogTail(text: "", failure: firstLine(of: error.localizedDescription)
+                ?? "/usr/bin/log could not run")
         }
+
+        var failure: String?
+        if result.timedOut {
+            failure = "log show did not finish within \(timeout.components.seconds) seconds"
+        } else if result.exitCode != 0 {
+            failure = firstLine(of: result.standardError) ?? "log show exited with code \(result.exitCode)"
+        }
+
         let output = result.standardOutput
-        guard output.utf8.count > maxBytes else { return output }
+        guard output.utf8.count > maxBytes else { return UnifiedLogTail(text: output, failure: failure) }
         // Keep whole lines from the end.
         let suffix = String(decoding: output.utf8.suffix(maxBytes), as: UTF8.self)
-        guard let newline = suffix.firstIndex(of: "\n") else { return suffix }
-        return String(suffix[suffix.index(after: newline)...])
+        guard let newline = suffix.firstIndex(of: "\n") else { return UnifiedLogTail(text: suffix, failure: failure) }
+        return UnifiedLogTail(text: String(suffix[suffix.index(after: newline)...]), failure: failure)
+    }
+
+    /// The first line that is not blank, trimmed; nil when there is none.
+    private static func firstLine(of text: String) -> String? {
+        text.split(whereSeparator: \.isNewline)
+            .lazy
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty }
     }
 
     /// Writes the last hour of MDM activity from the unified log into the

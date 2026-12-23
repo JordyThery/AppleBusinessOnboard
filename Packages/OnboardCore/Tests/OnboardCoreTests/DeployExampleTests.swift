@@ -97,8 +97,16 @@ import Testing
         let intentionallyCommentedOut: Set<String> = [
             "sha256", "deviceNameTemplate",
         ]
+        // Accepted so older profiles stay valid, but without effect: only
+        // described in a comment, never set.
+        let acceptedWithoutEffect: Set<String> = ["mode"]
 
         for key in keys {
+            if acceptedWithoutEffect.contains(key) {
+                #expect(text.contains("\(key)  "), "the example profile never describes `\(key)`")
+                #expect(!present.contains(key), "`\(key)` has no effect and should not be set in the example")
+                continue
+            }
             #expect(text.contains("<key>\(key)</key>"), "the example profile never mentions `\(key)`")
             if !intentionallyCommentedOut.contains(key) {
                 #expect(present.contains(key), "`\(key)` is only in a comment — it should be live in the example profile")
@@ -168,6 +176,47 @@ import Testing
             }
         }
         return keys
+    }
+
+    /// Every Installomator label in Deploy/ exists in the bundled
+    /// Installomator. validate-config checks only a label's shape, and an
+    /// unknown label fails the item on every Mac.
+    @Test func deployLabelsExistInBundledInstallomator() throws {
+        let script = try String(
+            contentsOf: repoRoot.appending(path: "Vendor/Installomator/Installomator.sh"),
+            encoding: .utf8
+        )
+        // Labels start a line in Installomator's case statement: `name)`,
+        // or `name|\` when several labels share one block.
+        let labelLine = /(?m)^([a-z0-9_-]+)(?:\)|\|\\)\s*$/
+        let known = Set(script.matches(of: labelLine).map { String($0.output.1) })
+        #expect(known.count > 500, "the label extraction stopped working; it found only \(known.count)")
+
+        for path in [
+            "Deploy/be.jordythery.applebusinessonboard.plist",
+            "Deploy/be.jordythery.applebusinessonboard.example.plist",
+        ] {
+            let labels = installomatorLabels(in: try settings(at: path))
+            #expect(!labels.isEmpty, "\(path) has no Installomator items")
+            for label in labels {
+                #expect(known.contains(label), "\(path): Installomator has no label `\(label)`")
+            }
+        }
+    }
+
+    /// The `label` of every installomator item in a plist.
+    private func installomatorLabels(in value: Any) -> [String] {
+        if let dictionary = value as? [String: Any] {
+            var labels = dictionary.values.flatMap { installomatorLabels(in: $0) }
+            if dictionary["kind"] as? String == "installomator", let label = dictionary["label"] as? String {
+                labels.append(label)
+            }
+            return labels
+        }
+        if let array = value as? [Any] {
+            return array.flatMap { installomatorLabels(in: $0) }
+        }
+        return []
     }
 
     /// All dictionary keys in a plist.

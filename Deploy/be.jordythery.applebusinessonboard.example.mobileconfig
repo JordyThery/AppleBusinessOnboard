@@ -137,8 +137,6 @@
 											<string>defaults</string>
 											<key>kind</key>
 											<string>defaultApps</string>
-											<key>mode</key>
-											<string>interactive</string>
 											<key>required</key>
 											<false/>
 											<key>title</key>
@@ -239,11 +237,22 @@
 											<key>id</key>
 											<string>rosetta</string>
 											<key>kind</key>
-											<string>installomator</string>
-											<key>label</key>
-											<string>rosetta2</string>
+											<string>script</string>
 											<key>required</key>
 											<false/>
+											<key>script</key>
+											<string>#!/bin/zsh
+if [[ "$(/usr/bin/uname -m)" != "arm64" ]]; then
+    echo "status: not needed on this Mac"
+    exit 0
+fi
+if /usr/bin/arch -x86_64 /usr/bin/true 2&gt;/dev/null; then
+    echo "status: Rosetta 2 already installed"
+    exit 0
+fi
+echo "status: installing Rosetta 2"
+/usr/sbin/softwareupdate --install-rosetta --agree-to-license
+</string>
 											<key>subtitle</key>
 											<string>Intel app support</string>
 											<key>timeout</key>

@@ -85,6 +85,29 @@ import Testing
         #expect(state.completedAt == nil)
     }
 
+    /// reset --device removes the state and progress, but keeps the
+    /// downloaded wallpapers that users' desktops point to.
+    @Test func deviceResetKeepsDownloadedWallpapers() throws {
+        let store = try makeStore()
+        defer { try? store.reset() }
+        try store.saveDeviceState(DeviceState(completedAt: .now))
+        try store.saveSetupAssistantSession(SetupAssistantSession(windowClosedAt: .now))
+        try Data("{}".utf8).write(to: store.progressFileURL)
+        let wallpaperFolder = store.rootDirectory.appending(path: "wallpaper")
+        try FileManager.default.createDirectory(at: wallpaperFolder, withIntermediateDirectories: true)
+        let wallpaper = wallpaperFolder.appending(path: "0123abcd-desktop.jpg")
+        try Data("image".utf8).write(to: wallpaper)
+
+        try store.resetDevice()
+
+        #expect(FileManager.default.fileExists(atPath: wallpaper.path))
+        #expect(!FileManager.default.fileExists(atPath: store.progressFileURL.path))
+        #expect(try store.loadSetupAssistantSession() == nil)
+        let state = try #require(try store.loadDeviceState())
+        #expect(state.completedAt == nil)
+        #expect(state.resetAt != nil)
+    }
+
     /// A file restored by hand is used, even with the damaged copy beside it.
     @Test func restoredDeviceStateIsReadAgain() throws {
         let store = try makeStore()
@@ -703,8 +726,8 @@ private struct FailingRunner: ProcessRunning {
         #expect(summarised.contains("Installed configuration profile"))
     }
 
-    /// The tab runs the same `log show` as the export, and an empty result
-    /// or a failure to run `log` shows the empty-tab text, not an error line.
+    /// The tab runs the same `log show` as the export, and a `log` that
+    /// cannot run gives the reason instead of entries.
     @Test func mdmTabRunsLogShowAndToleratesFailure() async {
         let runner = FakeProcessRunner(results: [ProcessResult(
             exitCode: 0,
@@ -712,14 +735,66 @@ private struct FailingRunner: ProcessRunning {
             standardError: "",
             timedOut: false
         )])
-        let text = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: runner)
-        #expect(text.contains("Checking in"))
+        let tail = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: runner)
+        #expect(tail.text.contains("Checking in"))
+        #expect(tail.failure == nil)
         let arguments = runner.invocations.first?.arguments ?? []
         #expect(runner.invocations.first?.executable == "/usr/bin/log")
         #expect(arguments.starts(with: ["show", "--last", "60m", "--predicate", LogInspection.mdmPredicate]))
         #expect(arguments.suffix(2) == ["--style", "compact"])
 
-        #expect(await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: FailingRunner()).isEmpty)
+        let failed = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: FailingRunner())
+        #expect(failed.text.isEmpty)
+        #expect(failed.failure == "no such executable")
+    }
+
+    /// An error exit or a time-out is reported with the first line of the
+    /// error, so it does not look like an hour without activity. An empty
+    /// hour has no failure.
+    @Test func mdmTabReportsAFailedLogShow() async {
+        let denied = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 64,
+            standardOutput: "",
+            standardError: "\nlog: Must be admin to run 'show' command\nmore detail\n",
+            timedOut: false
+        )])
+        let deniedTail = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: denied)
+        #expect(deniedTail.text.isEmpty)
+        #expect(deniedTail.failure == "log: Must be admin to run 'show' command")
+
+        let silent = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 1, standardOutput: "", standardError: "", timedOut: false
+        )])
+        #expect(await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: silent).failure
+            == "log show exited with code 1")
+
+        let slow = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 15, standardOutput: "", standardError: "", timedOut: true
+        )])
+        #expect(await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: slow).failure
+            == "log show did not finish within 20 seconds")
+
+        let quiet = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 0, standardOutput: "", standardError: "", timedOut: false
+        )])
+        let quietTail = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: quiet)
+        #expect(quietTail.text.isEmpty)
+        #expect(quietTail.failure == nil, "an empty hour is not a failure")
+    }
+
+    /// A read that times out after returning entries keeps them, with the
+    /// failure: the tab shows the error above the entries.
+    @Test func mdmTabKeepsEntriesFromATimedOutRead() async {
+        let runner = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 15,
+            standardOutput: "2026-12-21 09:14:02.118 Df mdmclient[412:3021] [com.apple.ManagedClient:MDMDaemon] Checking in\n",
+            standardError: "",
+            timedOut: true
+        )])
+        let tail = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: runner)
+        #expect(tail.text.contains("Checking in"))
+        #expect(tail.failure == "log show did not finish within 20 seconds")
+        #expect(!LogInspection.lines(tail.text, levels: LogFile.mdm.levels).isEmpty)
     }
 
     /// Only the end of a long unified log is shown, starting on a whole line.
@@ -728,7 +803,7 @@ private struct FailingRunner: ProcessRunning {
         let runner = FakeProcessRunner(results: [ProcessResult(
             exitCode: 0, standardOutput: lines.joined(separator: "\n"), standardError: "", timedOut: false
         )])
-        let text = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, maxBytes: 1_000, runner: runner)
+        let text = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, maxBytes: 1_000, runner: runner).text
         #expect(text.utf8.count <= 1_000)
         #expect(text.hasSuffix("entry 200"))
         #expect(text.hasPrefix("2026-12-21"), "no partial first line")

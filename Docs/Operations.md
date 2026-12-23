@@ -16,9 +16,10 @@
 Everything goes into one **device Blueprint**. Add the Mac to the Blueprint by
 serial number.
 
-1. **Settings profile** (required). A **custom configuration** with
-   `be.jordythery.applebusinessonboard.mobileconfig` or your own profile. It
-   must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
+1. **Settings profile** (required). A **custom configuration** with your own
+   profile, made from the starter in `Deploy/` after you edit it: as shipped,
+   the starter installs four example apps, replaces the Dock and has
+   placeholder organization values. It must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
    Apple Business accepts no other. See
    [Wrap as a profile](GettingStarted.md#wrap-as-a-profile).
 2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
@@ -103,7 +104,9 @@ name instead, and links in the help message are not opened.
 The MDM tab shows the last hour of device-management entries from the
 unified log (the `mdmclient` process and the `com.apple.ManagedClient`
 subsystem): enrollment, the profiles and the package arriving. It refreshes
-every ten seconds. The export saves the same entries, plus those of the
+every ten seconds. When the unified log can't be read, or `log show` takes
+longer than 20 seconds, the tab says so and shows the first line of the error.
+The export saves the same entries, plus those of the
 `profiles` command, as `mdm-unified-log.txt`.
 
 Script output is logged line by line in `onboard.log`, prefixed with the
