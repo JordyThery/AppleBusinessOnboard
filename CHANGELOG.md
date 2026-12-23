@@ -41,6 +41,11 @@ Limits: a device Blueprint is required, the package must be hosted on an
 https server (a GitHub release asset works), the user stays an administrator,
 and status is only available on the Mac.
 
+### Since 1.0.0-beta.2
+
+- **Support address.** `organization.supportURL` is shown as plain text
+  under the support text when a provisioning item fails.
+
 ### Since 1.0.0-beta.1
 
 - **Retry after preflight failures.** When preflight has failed three times,
