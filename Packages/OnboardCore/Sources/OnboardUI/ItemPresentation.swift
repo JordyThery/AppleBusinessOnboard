@@ -57,7 +57,7 @@ struct StepPresentation: Equatable {
             // Not installed yet: the bundle id is not a name.
             return nil
         case .path(let path):
-            // `/Applications/Company Portal.app` → `Company Portal`.
+            // `/Applications/1Password.app` → `1Password`.
             let file = URL(filePath: path).lastPathComponent
             let name = file.hasSuffix(".app") ? String(file.dropLast(4)) : file
             return name.isEmpty || name == "/" ? nil : name

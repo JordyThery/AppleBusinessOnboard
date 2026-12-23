@@ -514,7 +514,7 @@ enum QRCodeTestHook {
             "network": ["timeoutSeconds": 0] as [String: Any],
             "logging": ["maxFileSizeMB": 0, "keepArchives": 500] as [String: Any],
             "provisioning": ["items": [
-                ["id": "edge", "kind": "installomator", "label": "microsoftedge", "timeout": 0] as [String: Any],
+                ["id": "chrome", "kind": "installomator", "label": "googlechrome", "timeout": 0] as [String: Any],
                 ["id": "pause", "kind": "wait", "seconds": 86_400] as [String: Any],
             ]] as [String: Any],
             "onboarding": ["items": [
@@ -574,7 +574,7 @@ enum QRCodeTestHook {
         }
         let (good, _) = parse(["provisioning": ["items": [
             ["id": "app", "kind": "installomator", "label": "1password8"] as [String: Any],
-            ["id": "app2", "kind": "installomator", "label": "microsoft_edge-beta"] as [String: Any],
+            ["id": "app2", "kind": "installomator", "label": "google_chrome-beta"] as [String: Any],
         ]] as [String: Any]])
         #expect(good != nil)
     }
