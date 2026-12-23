@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **`reset --device` keeps the downloaded wallpapers.** It now removes only
+  the provisioning state, so users keep their desktop picture.
+- **MDM log tab shows read errors.** When the system log can’t be read or
+  the read times out, the tab says so and shows the error, instead of
+  reporting no activity. Entries that were read are still shown.
+- **Example profile:** Rosetta 2 is installed with a script item, because
+  Installomator has no label for it. The `mode` key, which has no effect, is
+  no longer set.
+- **Documentation:** validate a profile from root’s home folder instead of
+  `/tmp`, and edit the starter profile before you upload it.
+
 ## 1.0.0 — 2026-12-23
 
 First release of Apple Business Onboard, for Macs managed by the built-in

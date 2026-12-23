@@ -782,6 +782,21 @@ private struct FailingRunner: ProcessRunning {
         #expect(quietTail.failure == nil, "an empty hour is not a failure")
     }
 
+    /// A read that times out after returning entries keeps them, with the
+    /// failure: the tab shows the error above the entries.
+    @Test func mdmTabKeepsEntriesFromATimedOutRead() async {
+        let runner = FakeProcessRunner(results: [ProcessResult(
+            exitCode: 15,
+            standardOutput: "2026-12-21 09:14:02.118 Df mdmclient[412:3021] [com.apple.ManagedClient:MDMDaemon] Checking in\n",
+            standardError: "",
+            timedOut: true
+        )])
+        let tail = await LogInspection.unifiedLogTail(predicate: LogInspection.mdmPredicate, runner: runner)
+        #expect(tail.text.contains("Checking in"))
+        #expect(tail.failure == "log show did not finish within 20 seconds")
+        #expect(!LogInspection.lines(tail.text, levels: LogFile.mdm.levels).isEmpty)
+    }
+
     /// Only the end of a long unified log is shown, starting on a whole line.
     @Test func mdmTabKeepsTheEndOfALongLog() async {
         let lines = (1...200).map { "2026-12-21 09:14:02.118 Df mdmclient[412:3021] entry \($0)" }
