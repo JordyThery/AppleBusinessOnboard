@@ -104,9 +104,7 @@ name instead, and links in the help message are not opened.
 The MDM tab shows the last hour of device-management entries from the
 unified log (the `mdmclient` process and the `com.apple.ManagedClient`
 subsystem): enrollment, the profiles and the package arriving. It refreshes
-every ten seconds. When the unified log can't be read, or `log show` takes
-longer than 20 seconds, the tab says so and shows the first line of the error.
-The export saves the same entries, plus those of the
+every ten seconds. The export saves the same entries, plus those of the
 `profiles` command, as `mdm-unified-log.txt`.
 
 Script output is logged line by line in `onboard.log`, prefixed with the
