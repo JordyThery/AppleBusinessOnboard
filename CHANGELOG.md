@@ -7,6 +7,12 @@
 - **MDM log tab shows read errors.** When the system log can’t be read or
   the read times out, the tab says so and shows the error, instead of
   reporting no activity. Entries that were read are still shown.
+- **Onboarding with path-based scripts.** Onboarding no longer stays away when
+  a provisioning script given with `path` has been removed since, or is in a
+  folder that only root can read.
+- **Invalid settings in `onboard.log`.** Every error in the settings profile is
+  listed, instead of only the number of errors, and is logged once instead of
+  every five seconds.
 - **Example profile:** Rosetta 2 is installed with a script item, because
   Installomator has no label for it. The `mode` key, which has no effect, is
   no longer set.
