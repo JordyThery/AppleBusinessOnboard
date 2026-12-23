@@ -18,6 +18,8 @@ public struct LogViewer: View {
     @State private var selection = LogFile.app.id
     @State private var summarize = true
     @State private var lines: [LogLine] = []
+    /// Why the MDM tab could not read the system log; nil when it could.
+    @State private var logFailure: String?
     @State private var exported: URL?
     @State private var exportFailed = false
 
@@ -38,7 +40,7 @@ public struct LogViewer: View {
             // seconds, so the unified log is read less often than a file.
             let interval: Duration = if case .unifiedLog = file.source { .seconds(10) } else { .seconds(2) }
             while !Task.isCancelled {
-                lines = await load()
+                (lines, logFailure) = await load()
                 try? await Task.sleep(for: interval)
             }
         }
@@ -75,7 +77,19 @@ public struct LogViewer: View {
         ScrollViewReader { scroller in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    if lines.isEmpty {
+                    if let logFailure {
+                        // A failed `log show` must not look like a quiet hour.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(ProvisioningStrings.mdmLogUnreadableText)
+                                .font(.callout)
+                            Text(verbatim: logFailure)
+                                .font(.callout.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                    } else if lines.isEmpty {
                         Text(file.id == LogFile.mdm.id
                              ? ProvisioningStrings.mdmLogEmptyText
                              : ProvisioningStrings.logUnavailableText)
@@ -183,22 +197,26 @@ public struct LogViewer: View {
         }
     }
 
-    private func load() async -> [LogLine] {
+    /// The lines to show, and why the system log could not be read.
+    private func load() async -> ([LogLine], String?) {
         let raw: String
+        var failure: String?
         switch file.source {
         case .file:
             // A missing file is normal early in enrollment.
-            guard let url = file.resolvedURL() else { return [] }
+            guard let url = file.resolvedURL() else { return ([], nil) }
             raw = LogInspection.tail(url)
         case .unifiedLog(let predicate):
-            raw = await LogInspection.unifiedLogTail(predicate: predicate)
+            let tail = await LogInspection.unifiedLogTail(predicate: predicate)
+            raw = tail.text
+            failure = tail.failure
         }
 
         var text = LogInspection.removeNoise(raw, patterns: file.noisePatterns)
         if summarize, !file.summaryPatterns.isEmpty {
             text = LogInspection.summarize(text, patterns: file.summaryPatterns)
         }
-        return LogInspection.lines(text, levels: file.levels)
+        return (LogInspection.lines(text, levels: file.levels), failure)
     }
 
     /// Restarts refreshing when either input changes.

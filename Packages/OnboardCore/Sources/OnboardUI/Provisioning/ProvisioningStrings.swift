@@ -128,6 +128,14 @@ enum ProvisioningStrings {
             comment: "Shown in place of an empty log for the MDM tab, which lists device-management entries from the system log."
         )
     }
+    /// Shown in the MDM tab when `log show` fails or times out, above
+    /// the first line of its error.
+    static var mdmLogUnreadableText: LocalizedStringResource {
+        .module(
+            "The system log could not be read.",
+            comment: "Shown in the MDM tab when the device-management entries could not be read from the system log. The error from the system follows on its own line."
+        )
+    }
 
     /// Footer credit.
     static var credit: LocalizedStringResource {
