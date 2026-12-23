@@ -85,6 +85,29 @@ import Testing
         #expect(state.completedAt == nil)
     }
 
+    /// reset --device removes the state and progress, but keeps the
+    /// downloaded wallpapers that users' desktops point to.
+    @Test func deviceResetKeepsDownloadedWallpapers() throws {
+        let store = try makeStore()
+        defer { try? store.reset() }
+        try store.saveDeviceState(DeviceState(completedAt: .now))
+        try store.saveSetupAssistantSession(SetupAssistantSession(windowClosedAt: .now))
+        try Data("{}".utf8).write(to: store.progressFileURL)
+        let wallpaperFolder = store.rootDirectory.appending(path: "wallpaper")
+        try FileManager.default.createDirectory(at: wallpaperFolder, withIntermediateDirectories: true)
+        let wallpaper = wallpaperFolder.appending(path: "0123abcd-desktop.jpg")
+        try Data("image".utf8).write(to: wallpaper)
+
+        try store.resetDevice()
+
+        #expect(FileManager.default.fileExists(atPath: wallpaper.path))
+        #expect(!FileManager.default.fileExists(atPath: store.progressFileURL.path))
+        #expect(try store.loadSetupAssistantSession() == nil)
+        let state = try #require(try store.loadDeviceState())
+        #expect(state.completedAt == nil)
+        #expect(state.resetAt != nil)
+    }
+
     /// A file restored by hand is used, even with the damaged copy beside it.
     @Test func restoredDeviceStateIsReadAgain() throws {
         let store = try makeStore()

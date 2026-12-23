@@ -273,9 +273,13 @@ public struct StateStore: Sendable {
     /// `reset --device`: removes the device state and progress, then leaves
     /// a state that records the reset and has no completion marker. A Mac
     /// with any device state is never classified by `existingMacs`, so the
-    /// next run provisions again.
+    /// next run provisions again. Everything else in the folder stays, such
+    /// as the downloaded wallpapers that users' desktops still point to.
     public func resetDevice(at date: Date = .now) throws {
-        try reset()
+        for url in [stateDirectory, progressFileURL]
+        where FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.removeItem(at: url)
+        }
         try saveDeviceState(DeviceState(resetAt: date))
     }
 

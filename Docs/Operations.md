@@ -137,8 +137,9 @@ sudo "$ONBOARDD" reset --user <name>     # onboarding, that user
 Steps already in their desired state complete without being repeated.
 
 `reset --device` always makes provisioning run again, also on a Mac that
-`existingMacs` skipped or would skip. It leaves a `device.json` that records
-the reset (`resetAt`) and has no completion marker. Until the next run starts,
+`existingMacs` skipped or would skip. It removes the device state and
+`progress.json`, and keeps the downloaded wallpapers. It leaves a `device.json`
+that records the reset (`resetAt`) and has no completion marker. Until the next run starts,
 `status` reports `provisioning: not started`, and `status --json` shows
 `deviceResetAt`.
 
