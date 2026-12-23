@@ -494,8 +494,6 @@ exit 0
 				<string>defaultApps</string>
 				<key>title</key>
 				<string>Default apps</string>
-				<key>mode</key>
-				<string>interactive</string>
 				<key>buttonTitle</key>
 				<string>Set defaults</string>
 				<key>browser</key>

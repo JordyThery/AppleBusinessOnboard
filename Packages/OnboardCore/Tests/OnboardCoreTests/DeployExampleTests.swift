@@ -97,8 +97,16 @@ import Testing
         let intentionallyCommentedOut: Set<String> = [
             "sha256", "deviceNameTemplate",
         ]
+        // Accepted so older profiles stay valid, but without effect: only
+        // described in a comment, never set.
+        let acceptedWithoutEffect: Set<String> = ["mode"]
 
         for key in keys {
+            if acceptedWithoutEffect.contains(key) {
+                #expect(text.contains("\(key)  "), "the example profile never describes `\(key)`")
+                #expect(!present.contains(key), "`\(key)` has no effect and should not be set in the example")
+                continue
+            }
             #expect(text.contains("<key>\(key)</key>"), "the example profile never mentions `\(key)`")
             if !intentionallyCommentedOut.contains(key) {
                 #expect(present.contains(key), "`\(key)` is only in a comment — it should be live in the example profile")

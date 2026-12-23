@@ -137,8 +137,6 @@
 											<string>defaults</string>
 											<key>kind</key>
 											<string>defaultApps</string>
-											<key>mode</key>
-											<string>interactive</string>
 											<key>required</key>
 											<false/>
 											<key>title</key>
