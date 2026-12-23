@@ -13,9 +13,10 @@ device management in Apple Business.
 - **Onboarding at first login.** Wallpaper, Dock, default apps, and steps
   that open an app or a URL for the user to sign in.
 - **Settings as a custom configuration.** The settings profile uses the
-  managed-preferences format that Apple Business accepts. Both profiles in
-  `Deploy/` are ready to upload, and `onboardd validate-config --path` checks
-  a `.mobileconfig` directly.
+  managed-preferences format that Apple Business accepts. `Deploy/` has a
+  starter profile to edit with your organization's details and apps, and an
+  example with every key. `onboardd validate-config --path` checks a
+  `.mobileconfig` directly.
 - **No separate background-items profile.** The login and background items
   are approved on the package record, with the prefix
   `be.jordythery.applebusinessonboard`.
