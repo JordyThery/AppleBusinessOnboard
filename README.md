@@ -109,8 +109,9 @@ open -a "Apple Business Onboard.app" --args --demo onboarding
 
 Apple Business Onboard contacts only:
 
-- the download hosts of the apps your Installomator labels install (the
-  example's `rosetta2` label uses Apple's software update service);
+- the download hosts of the apps your Installomator labels install;
+- Apple's software update service, when a script installs Rosetta 2 as the
+  example profile does;
 - the `logo`, icon, wallpaper and `onboarding.background` URLs in your
   settings (the starter profile loads its app icons from
   `appinstallers-packages.services.jamfcloud.com`);
