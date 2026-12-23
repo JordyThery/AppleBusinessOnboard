@@ -149,14 +149,13 @@ files in `Deploy/` are made the same way by `Scripts/make-example-profile.sh`.
 ### Validate
 
 On a Mac with the package installed, validate the profile you are about to
-upload. `validate-config` unwraps it, and only reads root-owned files:
+upload. `validate-config` unwraps it, and only reads root-owned files. Copy it
+into root's home folder, which other accounts can't write to:
 
 ```sh
-sudo cp my-profile.mobileconfig /tmp/check.mobileconfig
-sudo chown root:wheel /tmp/check.mobileconfig
-sudo chmod 644 /tmp/check.mobileconfig
+sudo install -o root -g wheel -m 644 my-profile.mobileconfig /var/root/check.mobileconfig
 sudo "/Applications/Utilities/Apple Business Onboard.app/Contents/MacOS/onboardd" \
-    validate-config --path /tmp/check.mobileconfig
+    validate-config --path /var/root/check.mobileconfig
 ```
 
 Expected output:
