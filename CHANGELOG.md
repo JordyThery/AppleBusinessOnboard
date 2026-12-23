@@ -81,3 +81,9 @@ and status is only available on the Mac.
   has opened its app is logged as waiting for the user, and is stored as done
   once its `validatePath` exists. Reported by
   [@peterwreiber](https://github.com/peterwreiber).
+- **Onboarding with path-based scripts.** Onboarding no longer stays away when
+  a provisioning script given with `path` has been removed since, or is in a
+  folder that only root can read.
+- **Invalid settings in `onboard.log`.** Every error in the settings profile is
+  listed, instead of only the number of errors, and is logged once instead of
+  every five seconds.

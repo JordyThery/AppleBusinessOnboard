@@ -10,13 +10,22 @@ public enum ConfigLoader {
     /// owned by root and not writable by group or others. It can be the bare
     /// settings or the `.mobileconfig` uploaded to Apple Business, which is
     /// unwrapped first.
-    public static func load(overridePath: String? = nil) throws -> Configuration {
+    ///
+    /// Script files are not checked unless `fileChecks` is `.live`. The app
+    /// runs as the user, who may not be able to see them, and they may be
+    /// gone once provisioning is done; neither may invalidate the rest of the
+    /// settings. `ScriptAction` always checks a file before running it.
+    public static func load(
+        overridePath: String? = nil,
+        managedPath: String = managedPreferencesPath,
+        fileChecks: ConfigValidator.FileChecks = .skipped
+    ) throws -> Configuration {
         let path: String
         if let overridePath {
             try assertSecureOverride(overridePath)
             path = overridePath
         } else {
-            path = managedPreferencesPath
+            path = managedPath
         }
 
         guard FileManager.default.fileExists(atPath: path) else {
@@ -47,7 +56,7 @@ public enum ConfigLoader {
             root = try unwrappingProfile(root, path: path)
         }
 
-        return try parseAndValidate(root)
+        return try parseAndValidate(root, fileChecks: fileChecks)
     }
 
     /// The settings inside a settings profile; any other plist unchanged.

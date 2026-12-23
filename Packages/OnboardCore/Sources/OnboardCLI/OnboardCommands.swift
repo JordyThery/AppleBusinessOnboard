@@ -33,7 +33,7 @@ struct ValidateConfig: ParsableCommand {
 
     func run() throws {
         do {
-            let configuration = try ConfigLoader.load(overridePath: path)
+            let configuration = try ConfigLoader.load(overridePath: path, fileChecks: .live)
             let provisioningCount = configuration.provisioning?.items.count ?? 0
             let onboardingCount = configuration.onboarding?.items.count ?? 0
             print("OK — schemaVersion \(configuration.schemaVersion), \(provisioningCount) provisioning item(s), \(onboardingCount) onboarding item(s)")
