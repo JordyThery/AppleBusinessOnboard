@@ -10,6 +10,12 @@ Planned:
   [`Design/provisioning-in-user-session.md`](Design/provisioning-in-user-session.md)
   describes the options.
 
+Not yet checked on a Mac:
+
+- **A restart sent from Apple Business while the window is over Setup
+  Assistant.** The window gives way to a restart or shutdown; a restart sent
+  from Apple Business during enrollment has not been checked yet.
+
 Later:
 
 - **Installomator from a release:** vendor a tagged Installomator release

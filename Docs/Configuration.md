@@ -102,8 +102,8 @@ Mac, and shows that it is waiting.
 | `name` | string | required | Shown when there is no `logo`. |
 | `logo` | icon | — | Window header. |
 | `accentColor` | string | system blue | `#RRGGBB`. |
-| `supportText` | localized | — | Shown when provisioning fails. |
-| `supportURL` | URL | — | Shown as plain text under `supportText` when provisioning fails, without `https://`. It can be selected but is never opened, so no browser starts over Setup Assistant. |
+| `supportText` | localized | — | Shown when a provisioning item fails. |
+| `supportURL` | URL | — | Shown as plain text under `supportText` when a provisioning item fails, without `https://`. It can be selected but is never opened, so no browser starts over Setup Assistant. |
 | `help` | dict | — | Adds a help button. Keys: `title` (localized), `message` (localized, Markdown), `url` (URL, shown as a QR code). |
 
 ```xml
@@ -173,13 +173,12 @@ appended.
   After a preflight failure, **Retry failed items** runs preflight and the
   device name again before the items. If that preflight fails, the result is
   shown at once and nothing is retried automatically; press the button again
-  to try again. It is not offered when `requireADE` excludes the Mac. At
-  login the button is disabled, and shows which attempt is running, until
-  the round has finished.
+  to try again. It is not offered when `requireADE` excludes the Mac. While
+  a round runs, the button is disabled and shows which attempt is running.
 - When preflight cannot reach a `requiredURLs` address, the window names the
   address's host, over Setup Assistant and at login.
-- During Setup Assistant the window shows the failure and `supportText`, and
-  never keeps Setup Assistant from going on:
+- During Setup Assistant the window shows the failure (with `supportText`
+  when an item failed), and never keeps Setup Assistant from going on:
   - With `allowContinueOnError` it closes after five seconds.
   - Without it, once the automatic retries are used up, it shows **Retry
     failed items** and **Continue anyway**. **Continue anyway** closes the
@@ -396,7 +395,7 @@ a profile error.
 | `10` | Not running as root |
 | `12` | Not ADE-enrolled while `requireADE` is set |
 | `13` | A required URL is unreachable |
-| `30` | Completed with errors, or no configuration within ten minutes |
+| `30` | Completed with errors, no configuration within ten minutes, or an unreadable `device.json` |
 
 ## Validating
 
@@ -412,5 +411,8 @@ sudo "$ONBOARDD" validate-config --path /tmp/check.mobileconfig
 
 A `.mobileconfig` without a `com.apple.ManagedClient.preferences` payload for
 `be.jordythery.applebusinessonboard` is refused with a message that names the
-payload types it found. For upload, the file must not start with a BOM or
-whitespace, and XML comments must not contain `--`.
+payload types it found. A single payload taken out of a profile is refused
+too: validate the whole `.mobileconfig`. A file with no provisioning and no
+onboarding items loads, but prints `warning: nothing is configured`; it exits
+with `0`, as do other warnings. For upload, the file must not start with a
+BOM or whitespace, and XML comments must not contain `--`.

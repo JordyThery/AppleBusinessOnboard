@@ -171,7 +171,8 @@ configuration invalid:
     build reads it here (misspelled, or from an older schema?)
 ```
 
-The bare `my-settings.plist` can be validated the same way.
+The bare `my-settings.plist` can be validated the same way. A file without
+items prints `warning: nothing is configured`.
 
 ### Upload
 
@@ -234,8 +235,9 @@ See [`Operations.md`](Operations.md) for the full deployment reference.
 | "Configuration invalid" | A misspelled or outdated key; the message gives its path. |
 | Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |
 | Steps succeed but nothing changes | `dryRun` is still set. |
+| `validate-config` warns that nothing is configured | The file has no provisioning and no onboarding items. |
 | A Dock app was not added | It is not installed; missing apps are skipped. |
-| A failed item did not stop provisioning | It is not `required`. A failed item is tried up to three times in total, then offered with **Retry failed items** at next login. |
+| A failed item did not stop provisioning | A failure never stops the other items; a failed `required` item only withholds the completion marker. An item is tried up to three times in total, then offered with **Retry failed items** (over Setup Assistant next to **Continue anyway**, or at the next login). |
 
 `onboardd` isn't on the `PATH`; set it once:
 

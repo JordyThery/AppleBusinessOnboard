@@ -60,7 +60,8 @@ keeps the user there.
   available on the Mac.
 - Not yet tested on hardware: the end of the ten-minute wait for the
   settings profile, fast user switching while the provisioning window is
-  shown, and settings with only an `onboarding` dictionary. Pilot on a few
+  shown, a restart sent from Apple Business while the window is over Setup
+  Assistant, and settings with only an `onboarding` dictionary. Pilot on a few
   Macs before deploying to all of them.
 - Script items in the settings run as root. The settings are read only from
   managed preferences, and the app and the daemon verify each other's code
@@ -111,6 +112,17 @@ Script output is logged line by line, prefixed with the item id:
 item rosetta: starting (attempt 1)
 [rosetta] status: Rosetta 2 already installed
 item rosetta: success
+```
+
+`onboard.log` is written by the background service only. The app's own lines,
+such as the guide's `onboarding …` lines, "daemon not answering" and window
+events, are in the unified log. From an administrator account (a standard
+user can't read these entries):
+
+```sh
+log show --last 1d --info \
+    --predicate 'subsystem == "be.jordythery.applebusinessonboard" AND category == "app"' \
+    | grep onboarding
 ```
 
 ## Running again

@@ -200,6 +200,28 @@ private func until(_ condition: () -> Bool) async {
         #expect(actions.performed == ["dock", "hello"])
         model.stop()
     }
+
+    /// test5: a finished card doesn't say it waits for the running step
+    /// (no Don't Wait there); an unfinished card still does.
+    @Test func onlyUnfinishedCardsNameTheRunningStep() async {
+        let actions = SlowActions(delay: .milliseconds(300))
+        let model = await makeModel(items: [
+            OnboardingItem(id: "hello", kind: .message, required: true),
+            OnboardingItem(id: "dock", kind: .dock(.init(strategies: [.add], items: [])), required: false),
+            OnboardingItem(id: "welcome", kind: .message, required: false),
+        ], actions: actions)
+
+        model.select("hello")
+        await until { !model.isWorking && model.steps.first { $0.id == "hello" }?.status == .completed }
+        #expect(model.start(stepID: "dock", choice: .dock(.add)))
+        model.select("hello")
+        let step = { (id: String) in model.steps.first { $0.id == id }! }
+        #expect(model.stepWaitedOn(by: step("hello")) == nil, "the finished message has nothing to wait for")
+        #expect(model.stepWaitedOn(by: step("dock")) == nil, "the running step doesn't wait for itself")
+        #expect(model.stepWaitedOn(by: step("welcome"))?.id == "dock")
+        await until { !model.isWorking }
+        model.stop()
+    }
 }
 
 // MARK: - Issue 3: one state for the card, the count, user.json and the marker
