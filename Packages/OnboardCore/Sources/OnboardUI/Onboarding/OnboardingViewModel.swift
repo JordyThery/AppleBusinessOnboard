@@ -48,8 +48,9 @@ public final class OnboardingViewModel {
     private var actionTask: Task<Void, Never>?
     /// Logs when the window stops responding; see `watchResponsiveness`.
     private var responsivenessTask: Task<Void, Never>?
-    /// Continue was pressed while the Dock waited: move on once it is set up.
-    private var advancesWhenFinished = false
+    /// Continue was pressed on the Dock's own card while it waited: move
+    /// on from that step once it is set up. Holds the step's id.
+    private var advancesWhenFinished: String?
 
     public init(
         engine: OnboardingEngine,
@@ -90,8 +91,9 @@ public final class OnboardingViewModel {
     /// Continue works on every step except while an action runs: it moves
     /// on from a finished step, skips an optional one, and stays on a
     /// required one.
-    /// While the Dock waits for apps, Continue stops the wait, sets up
-    /// the Dock with the apps that are there, then moves on.
+    /// While the Dock waits for apps, Continue stops the wait and the Dock
+    /// is set up with the apps that are there; on the Dock's own card the
+    /// guide then moves on, on another card that card stays open.
     public var canContinue: Bool {
         selected != nil && (!isWorking || waiting != nil)
     }
@@ -188,9 +190,11 @@ public final class OnboardingViewModel {
         workingStepID = nil
         actionTask = nil
         isGuideComplete = await engine.isComplete
-        if advancesWhenFinished {
-            advancesWhenFinished = false
-            advance()
+        // Only from the step that was waiting, and only if it is still
+        // the open one; another open step stays open.
+        if let waitingStepID = advancesWhenFinished {
+            advancesWhenFinished = nil
+            if selectedID == waitingStepID { advance() }
         }
         // A step the user opened while this one ran may start by itself now.
         startAutomaticStepIfNeeded()
@@ -234,12 +238,17 @@ public final class OnboardingViewModel {
     public func advance() {
         guard let current = selected else { return }
         if isWorking {
-            // Only while the Dock waits for apps: stop waiting, then move
-            // on once the Dock is set up.
-            guard waiting != nil else { return }
-            OnboardLog.app.notice("onboarding: Continue pressed while \(self.workingStepID ?? "", privacy: .public) waits — not waiting any longer, then moving on")
+            // Only while the Dock waits for apps: stop waiting. On the
+            // Dock's own card, move on once the Dock is set up; on another
+            // card, that step stays open and starts by itself if it does.
+            guard waiting != nil, let workingStepID else { return }
+            if current.id == workingStepID {
+                OnboardLog.app.notice("onboarding: Continue pressed while \(workingStepID, privacy: .public) waits — not waiting any longer, then moving on")
+                advancesWhenFinished = workingStepID
+            } else {
+                OnboardLog.app.notice("onboarding: Continue pressed on \(current.id, privacy: .public) while \(workingStepID, privacy: .public) waits — not waiting any longer, \(current.id, privacy: .public) stays open")
+            }
             stopWaiting()
-            advancesWhenFinished = true
             return
         }
         let finished = current.status == .completed || current.status == .canContinue
@@ -249,7 +258,7 @@ public final class OnboardingViewModel {
             return
         }
         guard let next = Self.nextStep(after: current.id, in: steps) else { return }
-        select(next.id)
+        select(next.id, byContinue: true)
     }
 
     /// The next step to do after `id`, in configuration order and wrapping
@@ -262,7 +271,16 @@ public final class OnboardingViewModel {
         return ordered.first { $0.status == .suggested && !$0.isSkipped }
     }
 
+    /// Opens a step's card. Logged, so a click that did or did not open a
+    /// card can be checked afterwards.
     public func select(_ id: String) {
+        select(id, byContinue: false)
+    }
+
+    private func select(_ id: String, byContinue: Bool) {
+        if id != selectedID {
+            OnboardLog.app.notice("onboarding \(id, privacy: .public): opened\(byContinue ? " by Continue" : "", privacy: .public)")
+        }
         leaveSelectedStep(for: id)
         if requiredNoticeStepID != id { requiredNoticeStepID = nil }
         selectedID = id

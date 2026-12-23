@@ -54,9 +54,11 @@ applied with desktoppr.
 
 **`dock`.** Waits up to `waitForItemsTimeout` for listed apps to be installed,
 showing the apps it waits for and the time left. **Don't Wait**, or Continue,
-ends the wait: the Dock is set up with the apps that are installed, and
-Continue then moves on. While a step runs, the other steps say which step
-they are waiting for.
+ends the wait: the Dock is set up with the apps that are installed. Continue
+on the Dock's card then moves on. While a step runs, the other steps say
+which step they are waiting for; while the Dock waits, they offer **Don't
+Wait** too. Don't Wait or Continue there ends the wait and keeps that step
+open, and a message step there completes once the Dock is set up.
 `replace` removes all items first. Each item is added with dockutil; items not
 on the Mac, or already in the Dock, are skipped. The Dock restarts once, at
 the end. The step fails if any add fails, but all items are attempted.
