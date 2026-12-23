@@ -24,7 +24,7 @@ serial number.
 2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
    **macOS Packages**:
    - **URL**: the https link of the package on the
-     [release page](https://github.com/JordyThery/AppleBusinessOnboard/releases).
+     [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
      Apple Business does not host the package; it downloads it from this URL.
      A GitHub release asset works.
    - **SHA-256 hash**: from the release notes.

@@ -1,8 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### 1.0.0
+## 1.0.0 — 2026-12-23
 
 First release of Apple Business Onboard, for Macs managed by the built-in
 device management in Apple Business.
@@ -43,8 +41,57 @@ and status is only available on the Mac.
 
 ### Since 1.0.0-beta.2
 
+These changes are ported from Intune Onboard 1.4.0.
+
 - **Support address.** `organization.supportURL` is shown as plain text
   under the support text when a provisioning item fails.
+- **Steps that are done count as done.** A `wallpaper` step, or an `open`
+  step with `validatePath`, that failed but is done on the Mac is recorded
+  as done, so the step, the "x of y done" count, `user.json` and the
+  completion marker agree. When the background service doesn't answer, the
+  step says so in the user's language.
+- **Waiting for the Dock.** An unfinished step the user opens while the Dock
+  waits for apps says which step it waits for and offers **Don't Wait**;
+  finished steps don't. **Don't Wait**, or Continue, ends the wait and sets
+  up the Dock with the apps that are installed.
+- **Why setup can't start.** When a required address can't be reached, the
+  window names it, over Setup Assistant and at login. A preflight check
+  started by **Retry failed items** that fails ends the round at once. A
+  damaged `device.json` no longer makes a finished Mac provision again: the
+  window shows that setup can't start, and `onboard.log` says to restore the
+  file or run `onboardd reset --device`.
+- **`allowQuit: false` blocks only Quit.** Logging out, restarting and
+  shutting down are no longer blocked. The guide opens again at the next
+  login, and the window over Setup Assistant gives way to a restart or
+  shutdown.
+- **Nothing opens over Setup Assistant.** Exporting logs no longer opens
+  Finder (the log panel shows the folder's name instead), and links in the
+  help message are not opened. The app no longer starts inside Setup
+  Assistant's own account.
+- **Stricter settings checks.** A number outside its documented range is set
+  to the nearest limit, with a warning in `onboard.log` and from
+  `onboardd validate-config`. An Installomator `label` may only contain
+  letters, digits, `_` and `-`. A `script` given by `path` runs only when
+  every folder above it is owned by root and not writable by group or
+  others. A downloaded wallpaper's file name keeps only letters, digits,
+  `.`, `_` and `-`. `onboardd status` and `reset --user` no longer follow
+  symbolic links inside the user's home folder.
+- **`validate-config` explains more.** It warns when a file configures
+  nothing, and refuses a single payload taken out of a profile, or a profile
+  that isn't a complete configuration profile, with the reason and a link to
+  the wrap instructions.
+- **`reset --device`** prints the command that starts provisioning at once.
+- **Icons retry.** An icon that couldn't be downloaded because the network
+  was not up yet is tried again every 15 seconds, up to five times.
+- **Keyboard and VoiceOver.** With Keyboard navigation on, Space presses the
+  focused button. Onboarding steps can be opened from the keyboard and with
+  VoiceOver, and the wallpaper thumbnails, the log export button and the
+  help button have VoiceOver labels.
+- **Better logs.** `onboard.log` records `reset --device` and
+  `reset --user` with the time. The guide's lines, opening a step and
+  **Export…** are in the unified log; the documentation gives the `log show`
+  command that finds them.
+- **Translation fixes** in German, Dutch, Swedish and Italian.
 
 ### Since 1.0.0-beta.1
 

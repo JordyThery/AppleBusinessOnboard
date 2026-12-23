@@ -11,7 +11,7 @@ you give it, such as the package link of a GitHub release.
 ## 1. Run the demo
 
 Download `AppleBusinessOnboard-<version>.pkg` from the
-[releases page](https://github.com/JordyThery/AppleBusinessOnboard/releases),
+[latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
 install it, then:
 
 ```sh
@@ -198,7 +198,7 @@ erase, assigned to Apple Business.
 1. Remove `dryRun`, re-wrap the settings and replace the profile in the
    custom configuration.
 2. In the same device Blueprint, add the package under **macOS Packages**.
-   From the [releases page](https://github.com/JordyThery/AppleBusinessOnboard/releases),
+   From the [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
    copy the link of `AppleBusinessOnboard-<version>.pkg` as the https URL, and
    the SHA-256 hash from the release notes. The bundle identifier is
    `be.jordythery.applebusinessonboard`.
