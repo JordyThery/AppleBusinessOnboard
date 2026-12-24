@@ -238,7 +238,7 @@ sudo cat /var/log/AppleBusinessOnboard/onboard.log
 | Symptom | Cause |
 |---|---|
 | No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
-| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, the Mac is not in the Blueprint, or the settings are invalid (for example a misspelled key). For invalid settings, `onboard.log` gives only the number of errors; `validate-config` names each key. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
+| "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, the Mac is not in the Blueprint, or the settings are invalid (for example a misspelled key). For invalid settings, `onboard.log` lists each error once, on its own line, and `validate-config` prints the same list. A missing or insecure `path` script file also makes the settings invalid here. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
 | `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
 | Provisioning does not run again | It already completed. Run `sudo "$ONBOARDD" reset --device` to repeat it. |
 | Steps succeed but nothing changes | `dryRun` is still set. |
