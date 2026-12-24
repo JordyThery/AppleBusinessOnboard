@@ -68,7 +68,9 @@ In a device Blueprint, add:
    approve the login and background items with the service label prefix and
    the app bundle ID prefix `be.jordythery.applebusinessonboard`.
 
-Then add the Mac to the Blueprint by serial number.
+Then add the Mac to the Blueprint by serial number, and approve its
+enrollment: until then Apple Business sends neither the package nor the
+settings ([Approve the enrollment](Docs/GettingStarted.md#approve-the-enrollment)).
 [`Docs/GettingStarted.md`](Docs/GettingStarted.md) walks through it;
 [`Docs/Operations.md`](Docs/Operations.md) lists the installed files and where
 state and logs are kept.

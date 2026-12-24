@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Documentation:** approve the Mac’s enrollment in Apple Business; until
+  then it receives neither the package nor the settings.
+
 ## 1.0.1 — 2026-12-24
 
 - **Onboarding with path-based scripts.** Onboarding no longer stays away when

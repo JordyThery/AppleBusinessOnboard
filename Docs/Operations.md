@@ -37,6 +37,9 @@ serial number.
 
    This covers the daemon and the agent. Without it, macOS shows "Background
    Items Added" and lets the user switch the agent off.
+4. **Enrollment approval** (required). Apple Business sends nothing to the
+   Mac until its enrollment is approved, on the Mac's page or when you add it
+   to the Blueprint: see [Approve the enrollment](GettingStarted.md#approve-the-enrollment).
 
 Apple Business installs the package during Setup Assistant, within seconds
 of enrollment (7 to 17 seconds in two test enrollments). The package and the

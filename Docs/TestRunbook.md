@@ -62,7 +62,11 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
    service label prefix and the app bundle ID prefix
    `be.jordythery.applebusinessonboard`.
 3. Add the test Mac to the Blueprint by serial number.
-4. Erase the Mac and enroll it. Apple Business installs the package during
+4. Erase the Mac and enroll it. Keep the Mac's page in Apple Business
+   (**Devices** → **Inventory**) open, and click **Approve** as soon as the
+   "Pending Approval" notice appears. See
+   [Approve the enrollment](GettingStarted.md#approve-the-enrollment).
+   Apple Business installs the package during
    Setup Assistant, within seconds of enrollment (7 to 17 seconds in two test
    enrollments), and the provisioning window covers the create-account pane.
    The package and the settings profile arrive within seconds of each other,

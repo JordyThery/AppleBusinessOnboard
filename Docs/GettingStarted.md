@@ -209,6 +209,9 @@ erase, assigned to Apple Business.
    Without this, macOS shows "Background Items Added" and the user can switch
    the agent off.
 4. Make sure the Mac is in the Blueprint, added by serial number.
+5. Approve the Mac for management: when you add it to the Blueprint, or on
+   its page in Apple Business once it enrolls. See
+   [Approve the enrollment](#approve-the-enrollment).
 
 Erase the Mac and enroll it. Apple Business installs the package during Setup
 Assistant, within seconds of enrollment (7 to 17 seconds in two test
@@ -222,6 +225,30 @@ Apple Business does not hold Setup Assistant until provisioning is done. The
 window is what keeps the user on the create-account pane, and **Continue
 anyway** (see [Failures](Configuration.md#failures)) lets them move on if a
 required item fails.
+
+### Approve the enrollment
+
+Apple Business doesn't manage a Mac in a device Blueprint until its
+enrollment is approved. Until then it sends neither the package nor the
+settings: Setup Assistant shows no Apple Business Onboard window, and there is
+nothing in the app's logs because the app isn't installed.
+
+To approve, go to **Devices** → **Inventory** in Apple Business and select the
+Mac. Its page shows a "Pending Approval" notice with the serial number, the
+certificate fingerprint, the operating system and the date enrolled. Click
+**Approve**. Apple Business confirms "Device Approved", and the package
+installs within seconds, while the Mac is still in Setup Assistant.
+
+If the Mac was enrolled twice in a short time, the notice reads "2 devices
+with the same serial number are pending approval" and lists both. Approve only
+the newest.
+
+For new Macs you can skip this: when you add them to the device Blueprint,
+select **Approve recently added devices for management without manual
+review** in the confirmation step. According to Apple, this only applies to
+devices that Apple Business has never approved and managed before. A Mac that
+is erased and enrolled again can need approval again. See
+[Apple's guide to enrollment methods](https://support.apple.com/guide/business/enrollment-methods-axma9a72e8a5/web).
 
 See [`Operations.md`](Operations.md) for the full deployment reference.
 
@@ -237,6 +264,7 @@ sudo cat /var/log/AppleBusinessOnboard/onboard.log
 
 | Symptom | Cause |
 |---|---|
+| No window appears during Setup Assistant, and there is nothing in the app's logs | The Mac's enrollment is not approved yet, so Apple Business has sent neither the package nor the settings. In Apple Business, the package's Install Status shows no installation or stays at Install Pending, and the Mac's page has no Lock Device and no Apps and Configurations tabs. Approve the Mac on its page: see [Approve the enrollment](#approve-the-enrollment). |
 | No window at all | `requireADE` is on and the Mac was not enrolled through ADE. `onboardd status` reports `not applicable (requireADE)`. |
 | "Waiting for the configuration profile…" for more than a minute | The profile is not in the Mac's device Blueprint, the Mac is not in the Blueprint, or the settings are invalid (for example a misspelled key). For invalid settings, `onboard.log` lists each error once, on its own line, and `validate-config` prints the same list. A missing or insecure `path` script file also makes the settings invalid here. A few seconds of waiting is normal: the package and the profile arrive within seconds of each other, in either order. |
 | `validate-config` names a payload type and refuses the profile | The `.mobileconfig` is not in the managed-preferences format; re-wrap it with `wrap.py`. |
