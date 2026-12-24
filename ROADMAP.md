@@ -1,15 +1,5 @@
 # Roadmap
 
-At the next release:
-
-- **Operations.md, Running again:** say that `reset --device` removes only
-  the device state and `progress.json`, and keeps the downloaded wallpapers.
-  Add it when the version that does this is released.
-- **Operations.md, MDM tab:** say that when the unified log can't be read,
-  or `log show` takes longer than 20 seconds, the tab says so and shows the
-  first line of the error, above any entries it did read. Add it when the
-  version that does this is released.
-
 Planned:
 
 - **Provisioning in a signed-in user's session.** When a slow download lets

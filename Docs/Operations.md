@@ -104,7 +104,10 @@ name instead, and links in the help message are not opened.
 The MDM tab shows the last hour of device-management entries from the
 unified log (the `mdmclient` process and the `com.apple.ManagedClient`
 subsystem): enrollment, the profiles and the package arriving. It refreshes
-every ten seconds. The export saves the same entries, plus those of the
+every ten seconds. When the unified log can't be read, or `log show` takes
+longer than 20 seconds, the tab says so and shows the first line of the error, above any entries it
+did read.
+The export saves the same entries, plus those of the
 `profiles` command, as `mdm-unified-log.txt`.
 
 Script output is logged line by line in `onboard.log`, prefixed with the
@@ -138,8 +141,9 @@ sudo "$ONBOARDD" reset --user <name>     # onboarding, that user
 Steps already in their desired state complete without being repeated.
 
 `reset --device` always makes provisioning run again, also on a Mac that
-`existingMacs` skipped or would skip. It leaves a `device.json` that records
-the reset (`resetAt`) and has no completion marker. Until the next run starts,
+`existingMacs` skipped or would skip. It removes the device state and
+`progress.json`, and keeps the downloaded wallpapers. It leaves a `device.json`
+that records the reset (`resetAt`) and has no completion marker. Until the next run starts,
 `status` reports `provisioning: not started`, and `status --json` shows
 `deviceResetAt`.
 

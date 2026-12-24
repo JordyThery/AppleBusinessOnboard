@@ -1,15 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 — 2026-12-24
 
+- **Onboarding with path-based scripts.** Onboarding no longer stays away when
+  a provisioning script given with `path` has been removed since, or is in a
+  folder that only root can read. Contributed by
+  [@MTL667](https://github.com/MTL667).
 - **`reset --device` keeps the downloaded wallpapers.** It now removes only
   the provisioning state, so users keep their desktop picture.
 - **MDM log tab shows read errors.** When the system log can’t be read or
   the read times out, the tab says so and shows the error, instead of
   reporting no activity. Entries that were read are still shown.
-- **Onboarding with path-based scripts.** Onboarding no longer stays away when
-  a provisioning script given with `path` has been removed since, or is in a
-  folder that only root can read.
 - **Invalid settings in `onboard.log`.** Every error in the settings profile is
   listed on its own line, instead of only the number of errors, and is logged
   once instead of every five seconds.
