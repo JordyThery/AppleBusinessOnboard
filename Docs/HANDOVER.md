@@ -3,6 +3,36 @@
 Written before moving to another Mac. It describes the state of Apple Business
 Onboard on that date.
 
+## To do well before 1 February 2027: publish the G2 package
+
+The published `AppleBusinessOnboard-1.0.1.pkg` is signed with the old Installer
+certificate. It stops installing on 1 February 2027. Publish the replacement
+well before that date, so administrators have time to switch.
+
+**Ready, not published** (28 December 2026):
+
+- Package: `~/Developer/_releases/onboard-g2-resigned/AppleBusinessOnboard-1.0.1.pkg`
+- SHA-256: `4aae72576b55b276bf0063812f6ad116b2735f052919d689ad950a1ecd78e389`
+- Built from the tag `v1.0.1`, with the same version and build number. Signed
+  with the new G2 Installer certificate (valid until 27 January 2028),
+  notarized and stapled.
+- It has 69 extra hidden `._` entries, which only hold macOS's
+  `com.apple.provenance` marker. Jordy decided to keep the package like this.
+
+**Still to do, in this order:**
+
+1. Jordy test-installs the package on a separate Mac. Not done yet.
+2. After that, and when Jordy says to publish: add a copy named
+   `AppleBusinessOnboard-1.0.1-G2.pkg` to the existing GitHub release `v1.0.1`, next to
+   the old file. Renaming doesn't change the checksum. Don't take the package
+   from `dist/`: that one is the old package.
+3. Update the release notes of `v1.0.1` with the new file name and checksum,
+   and say that only the signature is new. The old checksum there is
+   `9135fd2ae5fa7ab849c445244d8d43ab11d71e0540dafc4f6b2f867e5f732918`.
+4. Download the published file and check that its SHA-256 matches.
+5. Administrators update the package record in Apple Business with both the new
+   URL (the file name is different) and the new SHA-256.
+
 ## What we were working on
 
 The first public releases of Apple Business Onboard:
