@@ -56,8 +56,8 @@ No code work is in progress.
 - Release notes and the changelog are written for administrators: what
   changed for them, nothing about tests, reviews or tools (decided
   2026-11-01).
-- Jordy builds and signs the package in Terminal. Claude never signs or
-  notarizes.
+- Claude signs and notarizes the package only when Jordy asks for this app by
+  name (decided 2026-12-28; before, Jordy did it himself in Terminal).
 - Site changes go through a pull request. Jordy merges, which publishes the
   site.
 - In the example profile, Rosetta 2 is installed with a script item, because
@@ -84,10 +84,11 @@ No code work is in progress.
 
 - **Signing, in the keychain:** the Developer ID Application and Developer ID
   Installer certificates with their private keys, and the notary profile
-  `intuneonboard-notary`. Without them, `Scripts/build-pkg.sh` can't sign or
-  notarize. Export the certificates as a `.p12` from Keychain Access. On the
+  `jordy-notary` (`intuneonboard-notary` on the old Mac). Without them, `Scripts/build-pkg.sh` can't sign or
+  notarize. Create new certificates on the new Mac instead of copying the old ones, which
+  expire on 1 February 2027. On the
   new Mac, either recreate the profile with
-  `xcrun notarytool store-credentials intuneonboard-notary`, or sign in with
+  `xcrun notarytool store-credentials jordy-notary`, or sign in with
   your Apple account in Xcode.
 - **Ignored files:** `dist/AppleBusinessOnboard-1.0.1.pkg` (also on the 1.0.1
   release page) and `Design/app-icon-1024.png` (made from
@@ -99,7 +100,8 @@ No code work is in progress.
 
 ## Exact next step
 
-On the new Mac:
+On the new Mac (step 1 is done: on 28 December 2026 the 431 unit tests passed
+and the app built):
 
 1. Open `AppleBusinessOnboard.xcodeproj`, run `swift test` in
    `Packages/OnboardCore`, and build the `AppleBusinessOnboard` scheme. Both
@@ -107,7 +109,7 @@ On the new Mac:
 2. Check signing:
    `security find-identity -v -p codesigning` lists the Developer ID
    Application certificate, and
-   `xcrun notarytool history --keychain-profile intuneonboard-notary` answers
+   `xcrun notarytool history --keychain-profile jordy-notary` answers
    without an error.
 3. Choose the next roadmap item. The smallest is "Invalid settings are shown
    as invalid". It is shared code, so it starts in Intune Onboard and comes
