@@ -22,13 +22,13 @@ serial number.
    placeholder organization values. It must use the managed-preferences format (`com.apple.ManagedClient.preferences`);
    Apple Business accepts no other. See
    [Wrap as a profile](GettingStarted.md#wrap-as-a-profile).
-2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` under
-   **macOS Packages**:
+2. **Package** (required). `AppleBusinessOnboard-<version>.pkg` (for 1.0.1:
+   `AppleBusinessOnboard-1.0.1-G2.pkg`) under **macOS Packages**:
    - **URL**: the https link of the package on the
      [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
      Apple Business does not host the package; it downloads it from this URL.
      A GitHub release asset works.
-   - **SHA-256 hash**: from the release notes.
+   - **SHA-256 hash**: of that same file, from the release notes.
    - **Bundle identifier**: `be.jordythery.applebusinessonboard`.
 3. **Login and background items** (required). On the package record, approve
    them with:

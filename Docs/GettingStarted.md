@@ -10,7 +10,8 @@ you give it, such as the package link of a GitHub release.
 
 ## 1. Run the demo
 
-Download `AppleBusinessOnboard-<version>.pkg` from the
+Download `AppleBusinessOnboard-<version>.pkg` (for 1.0.1:
+`AppleBusinessOnboard-1.0.1-G2.pkg`) from the
 [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest)
 and install it. Without a settings profile, the app then opens a window that
 waits ten minutes for one. Quit it with **⌘Q**; the demo doesn't need it.
@@ -199,8 +200,9 @@ erase, assigned to Apple Business.
    custom configuration.
 2. In the same device Blueprint, add the package under **macOS Packages**.
    From the [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest),
-   copy the link of `AppleBusinessOnboard-<version>.pkg` as the https URL, and
-   the SHA-256 hash from the release notes. The bundle identifier is
+   copy the link of `AppleBusinessOnboard-<version>.pkg` (for 1.0.1:
+   `AppleBusinessOnboard-1.0.1-G2.pkg`) as the https URL, and the SHA-256 hash
+   of that same file from the release notes. The bundle identifier is
    `be.jordythery.applebusinessonboard`.
 3. On the package record, approve the login and background items:
    - service label prefix `be.jordythery.applebusinessonboard`

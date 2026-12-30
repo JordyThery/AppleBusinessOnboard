@@ -54,7 +54,8 @@ done.
 
 ## Installation
 
-Download `AppleBusinessOnboard-<version>.pkg` from the
+Download `AppleBusinessOnboard-<version>.pkg` (for 1.0.1:
+`AppleBusinessOnboard-1.0.1-G2.pkg`) from the
 [latest release](https://github.com/JordyThery/AppleBusinessOnboard/releases/latest).
 In a device Blueprint, add:
 
